@@ -83,6 +83,8 @@ details.help div{font-size:13px;color:var(--muted);line-height:1.6;background:#f
 .kpi.main{border-color:var(--red);background:#fff6f2}
 .kpi.main b{color:var(--red);font-size:26px}
 .status{padding:8px 10px;border-radius:8px;margin-bottom:10px;font-size:13.5px}
+.fld.err input,.fld.err select{border:2px solid var(--bad);background-color:#fdecee}
+.tab.terr{color:var(--bad)}
 .status.okb{background:#eaf6ee;color:var(--ok)} .status.badb{background:#fdecee;color:var(--bad)}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{border:1px solid var(--line);padding:5px 6px;text-align:center}
@@ -134,6 +136,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 20px}
     <input type="file" id="fLoad" accept=".json" hidden>
   </div>
   <div class="tgrp">
+    <button class="btn primary" id="bGuide" title="פתיחת אפליקציה 2.2 – הנחיות חשמל לאדריכל, עם הבניינים, החיבורים וחדרי השנאים מהטופס הזה">מעבר להנחיות חשמל (2.2) ←</button>
     <button class="btn" id="bXlsx" title="ייצוא החישוב לקובץ אקסל">ייצוא Excel</button>
     <button class="btn" id="bDoc" title="ייצוא החישוב לקובץ וורד">ייצוא Word</button>
     <button class="btn" id="bPdf" title="ייצוא החישוב לקובץ PDF">ייצוא PDF</button>
@@ -214,8 +217,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 20px}
   <div class="card">
     <h2><span class="num">4</span>מרתף חניה</h2>
     <details class="help"><summary>הסבר</summary><div>
-      חיבורי החניון (ציבורי חניון, טעינת רכבים ועוד) נכנסים לשנאים של הבניין שנבחר, ומחושבים כחיבור ציבורי/חניון לפי מחשבון חח״י.<br>
-      בבניין עם כמה שנאים – החניון נכנס אחרון, ולכן בדרך כלל יושב בשנאי האחרון יחד עם הציבורי.
+      מונה החניון בחדר המונים של בניין – החניון והבניין על אותו שנאי, ואי אפשר להפריד ביניהם.<br>
+      מונה החניון צמוד לתחנת השנאים – אפשר לחבר את החניון לכל שנאי. אם זה חוסך שנאי או מונע פיצול של בניין, האפליקציה תציע את זה.<br>
+      חיבורי החניון (ציבורי חניון, טעינת רכבים ועוד) מחושבים כחיבור ציבורי/חניון לפי מחשבון חח״י.
     </div></details>
     <div id="parkBox" style="margin-top:6px"></div>
   </div>
@@ -223,9 +227,10 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 20px}
   <div class="card">
     <h2><span class="num">5</span>הגדרות שנאים</h2>
     <details class="help"><summary>הסבר</summary><div>
-      חח״י עובדת רק עם שנאי 630 ו־1000 קו״א. התחנה בתוך הבניין – תמיד שנאי יבש. ההעמסה המותרת לכל גודל שנאי ניתנת לקביעה באחוזים או בקו״א (ברירת מחדל 100%).<br>
-      לכל בניין: אם העומס נכנס ב־630 – שנאי 630. אם לא, ושנאי 1000 בשימוש – שנאי 1000 עד אחוז ההעמסה שנבחר. מעבר לזה – 2 שנאי 630 (ויותר אם צריך).<br>
-      בבניין עם כמה שנאים ממלאים לפי הסדר: דירות מלמטה למעלה בקומות שלמות, אחר כך ציבורי בניין, מסחר ומרתף החניה. כל שנאי מחושב בנפרד לפי המחשבון.<br>
+      חח״י עובדת רק עם שנאי 630 ו־1000 קו״א. התחנה בתוך הבניין – תמיד שנאי יבש. ברירת מחדל: שנאי 630 עד 100%, שנאי 1000 עד 80%. אפשר לשנות באחוזים או בקו״א, עד 100%.<br>
+      בניין לא מתחלק בין שנאים, אלא אם העומס שלו גדול משנאי אחד בהעמסה מלאה. שנאי אחד יכול להזין כמה בניינים ואת החניון.<br>
+      בניין שלא נכנס ב־630 מקבל שנאי 1000 אחד ולא שני שנאי 630. אם הוא עובר את ההעמסה שהוגדרה לשנאי 1000 אבל קטן מ־1000 – התוצאה תציין לאיזה אחוז צריך להעלות.<br>
+      מבין החלוקות האפשריות נבחרת זו עם הכי מעט שנאים, ואחר כך עם הכי מעט קו״א מותקן. אם העלאת ההעמסה של שנאי 1000 חוסכת שנאי – תופיע המלצה.<br>
       חדר שנאים מכיל 1 עד 3 שנאים – מעבר לכך נפתח חדר נוסף.
     </div></details>
     <div id="txBox" style="margin-top:6px"></div>
@@ -254,9 +259,9 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 20px}
 <footer>טיקטין תכנון חשמל · <span id="ver2"></span></footer>
 
 <script>
-const VERSION = 'V1';
-document.getElementById('ver').textContent = 'גרסה ' + VERSION;
-document.getElementById('ver2').textContent = 'גרסה ' + VERSION;
+const VERSION = 'V2', VDATE = '15.12.2026';
+document.getElementById('ver').textContent = 'גרסה ' + VERSION + ' · ' + VDATE;
+document.getElementById('ver2').textContent = 'גרסה ' + VERSION + ' · ' + VDATE;
 
 /* ---------- IEC tables (מחשבון עומסים חח"י) ---------- */
 const ROOMS = ['2-3','4','5','6','7'];
@@ -301,7 +306,7 @@ function defaultConn(rooms, area){
 /* ---------- state ---------- */
 const PUB_CONNS=['3x25','3x40','3x63','3x80','3x100','3x125','3x160','3x200','3x250','3x315','3x400','3x500','3x630','3x800','3x910'];
 const COM_CONNS=['1x40',...PUB_CONNS];
-const DEF_TX={type:'dry',allow1000:'yes',max630:100,max1000:100};
+const DEF_TX={type:'dry',allow1000:'yes',max630:100,max1000:80};
 function defPark(){ return {bld:0, rows:[{name:'ציבורי חניון',conn:'',count:1},{name:'טעינת רכבים',conn:'',count:1}]}; }
 function defPub(floors){ const s=String(floors??'').trim(); if(s==='') return ''; const n=num(s,0); return n<=8?'3x63':(n<=12?'3x200':'3x400'); }
 function defaultState(){
@@ -316,15 +321,17 @@ function emptyState(){
   return st;
 }
 let S = defaultState();
-let PROJ = {project:'', list:[S], active:0, tx:{...DEF_TX}, park:defPark()};
+let PROJ = {v:2, txMode:{}, project:'', list:[S], active:0, tx:{...DEF_TX}, park:defPark()};
 function projFrom(o){
   const fix=b=>{ const st=Object.assign(defaultState(), b||{}); if(!Array.isArray(st.pubs)) st.pubs=[]; if(!Array.isArray(st.coms)) st.coms=[]; return st; };
   let p;
   if(o && Array.isArray(o.list) && o.list.length) p={project:o.project||'', list:o.list.map(fix), active:Math.min(o.active||0,o.list.length-1)};
   else { const b=fix(o); p={project:b.project||'', list:[b], active:0}; }
   p.tx=Object.assign({...DEF_TX}, o&&o.tx||{});
-  p.roomMix=o&&o.roomMix||'';
+  p.roomMix=o&&o.roomMix||''; p.txMode=o&&o.txMode||{}; p.v=2;
   p.park=o&&o.park&&Array.isArray(o.park.rows) ? {bld:o.park.bld??0, rows:o.park.rows} : defPark();
+  // טופס מגרסה V1: 100% לשנאי 1000 (ברירת המחדל הישנה) הופך ל-80%
+  if(o&&o.v!==2){ if(parseFloat(p.tx.max1000)===100) p.tx.max1000=80; }
   return p;
 }
 try{ const s2=localStorage.getItem('tiktin_iec_tx'); if(s2) PROJ=projFrom(JSON.parse(s2)); S=PROJ.list[PROJ.active]; }catch(e){}
@@ -337,7 +344,7 @@ function renderTabs(){
   el.querySelectorAll('.tab[data-i]').forEach(t=>t.addEventListener('click',e=>{
     const del=e.target.closest('[data-del]');
     if(del){ const i=+del.dataset.del; if(!confirm(`להסיר את ${bldName(PROJ.list[i],i)}?`)) return; PROJ.list.splice(i,1);
-      if(PROJ.park.bld===i) PROJ.park.bld=0; else if(PROJ.park.bld>i) PROJ.park.bld--;
+      PROJ.txMode={}; if(PROJ.park.bld===i) PROJ.park.bld=0; else if(PROJ.park.bld>i) PROJ.park.bld--;
       PROJ.active=Math.min(PROJ.active,PROJ.list.length-1); S=PROJ.list[PROJ.active]; fullRender(); return; }
     PROJ.active=+t.dataset.i; S=PROJ.list[PROJ.active]; fullRender(); }));
   document.getElementById('tabAdd').addEventListener('click',()=>{ const st=emptyState(); st.project=PROJ.project; st.building='בניין '+(PROJ.list.length+1); PROJ.list.push(st); PROJ.active=PROJ.list.length-1; S=st; fullRender(); });
@@ -456,14 +463,14 @@ function renderPark(){
   const box=document.getElementById('parkBox'), P=PROJ.park;
   if(P.bld>=PROJ.list.length) P.bld=0;
   box.innerHTML = `<div class="grid g2" style="margin-bottom:8px">
-      <label class="f"><span class="lbl">החניון משויך לבניין</span>${fld(`<select id="parkBld" data-def="0" title="החניון והחיבורים שלו נכנסים לשנאים של הבניין הזה">${PROJ.list.map((b,i)=>`<option value="${i}" ${P.bld===i?'selected':''}>${esc(bldName(b,i))}</option>`).join('')}<option value="-1" ${P.bld===-1?'selected':''}>אין מרתף חניה</option></select>`)}</label>
+      <label class="f"><span class="lbl">מיקום מונה ציבורי מרתף משותף</span>${fld(`<select id="parkBld" data-def="0" title="מונה בחדר המונים של בניין – החניון על אותו שנאי עם הבניין. מונה צמוד לתחנה – אפשר לחבר את החניון לכל שנאי">${PROJ.list.map((b,i)=>`<option value="${i}" ${P.bld===i?'selected':''}>בחדר המונים של ${esc(bldName(b,i))}</option>`).join('')}<option value="-2" ${P.bld===-2?'selected':''}>צמוד לתחנת השנאים – לכל שנאי</option><option value="-1" ${P.bld===-1?'selected':''}>אין מרתף חניה</option></select>`)}</label>
       <span></span></div>
     ${P.rows.map((r,i)=>`<div class="prow" data-i="${i}">
       <label class="f"><span class="lbl">תיאור</span>${fld(`<input data-pf="name" value="${esc(r.name)}" title="שם החיבור – יופיע בדוח">`)}</label>
       <label class="f"><span class="lbl">גודל חיבור</span>${fld(`<select data-pf="conn" data-def="" title="גודל החיבור">${connOpts(PUB_CONNS,r.conn)}</select>`)}</label>
       <label class="f"><span class="lbl">כמות</span>${fld(`<input data-pf="count" inputmode="numeric" value="${r.count}" title="מספר חיבורים בגודל הזה">`)}</label>
       <button class="del" data-act="delp" title="מחיקת השורה">✕</button></div>`).join('')}
-    <button class="btn small" id="addPark" title="הוספת חיבור לחניון">＋ חיבור חניון</button>`;
+    <div id="parkHint"></div><button class="btn small" id="addPark" title="הוספת חיבור לחניון">＋ חיבור חניון</button>`;
   box.querySelector('#parkBld').addEventListener('change',e=>{ P.bld=+e.target.value; recalc(); });
   box.querySelectorAll('.prow').forEach(rEl=>{ const i=+rEl.dataset.i, r=P.rows[i];
     rEl.querySelectorAll('[data-pf]').forEach(el=>{ const h=()=>{ r[el.dataset.pf]=el.value; recalc(); }; el.addEventListener('input',h); el.addEventListener('change',h); });
@@ -481,13 +488,13 @@ function renderTx(){
   const kva=(s)=>{ const v=num(T['max'+s],NaN); return isFinite(v)? +(s*v/100).toFixed(1) : ''; };
   box.innerHTML = `<div class="grid g3">
     <label class="f"><span class="lbl">סוג שנאי</span><span class="ro" title="תחנה בתוך הבניין – תמיד שנאי יבש">יבש בתחט״פ</span></label>
-    <label class="f"><span class="lbl">שימוש בשנאי 1000 בתחנה</span>${fld(`<select data-x="allow1000" data-def="yes" title="אם לא – כל בניין שגדול מ־630 מקבל שנאי 630 נוספים"><option value="yes">כן</option><option value="no">לא – רק 630</option></select>`)}</label>
+    <label class="f"><span class="lbl">שימוש בשנאי 1000 בתחנה</span>${fld(`<select data-x="allow1000" data-def="yes" title="אם לא – בניין שגדול מ־630 מתחלק בין כמה שנאי 630"><option value="yes">כן</option><option value="no">לא – רק 630</option></select>`)}</label>
     <label class="f"><span class="lbl">שנאים בחדר שנאים</span><span class="ro" title="חדר שנאים מכיל 1 עד 3 שנאים – מעבר לכך נפתח חדר נוסף">עד 3</span></label>
   </div>
   <h3>העמסה מותרת</h3><div class="grid g4">
     <label class="f"><span class="lbl">שנאי 630 – אחוז</span>${fld(`<input data-cap="630" data-u="pct" inputmode="decimal" data-def="100" value="${T.max630}" title="אחוז ההעמסה המרבי לשנאי 630 – מתעדכן גם בקו״א">`)}</label>
     <label class="f"><span class="lbl">שנאי 630 – kVA</span>${fld(`<input data-cap="630" data-u="kva" inputmode="decimal" value="${kva(630)}" title="ההעמסה המרבית בקו״א – מתעדכן גם באחוזים">`)}</label>
-    <label class="f"><span class="lbl">שנאי 1000 – אחוז</span>${fld(`<input data-cap="1000" data-u="pct" inputmode="decimal" data-def="100" value="${T.max1000}" title="מעל ההעמסה הזו עוברים ל־2 שנאי 630 במקום שנאי 1000" ${off}>`)}</label>
+    <label class="f"><span class="lbl">שנאי 1000 – אחוז</span>${fld(`<input data-cap="1000" data-u="pct" inputmode="decimal" data-def="80" value="${T.max1000}" title="ברירת מחדל 80%, עד 100%. אם העלאה חוסכת שנאי – תופיע המלצה בתוצאה" ${off}>`)}</label>
     <label class="f"><span class="lbl">שנאי 1000 – kVA</span>${fld(`<input data-cap="1000" data-u="kva" inputmode="decimal" value="${kva(1000)}" title="ההעמסה המרבית בקו״א – מתעדכן גם באחוזים" ${off}>`)}</label>
   </div>`;
   box.querySelectorAll('[data-x]').forEach(el=>{ if(el.tagName==='SELECT') el.value=T[el.dataset.x];
@@ -495,7 +502,7 @@ function renderTx(){
   box.querySelectorAll('[data-cap]').forEach(el=>{
     const s=+el.dataset.cap, other=box.querySelector(`[data-cap="${s}"][data-u="${el.dataset.u==='pct'?'kva':'pct'}"]`);
     el.addEventListener('input',()=>{
-      const v=num(el.value,NaN);
+      let v=num(el.value,NaN); const mx=el.dataset.u==='pct'?100:s; if(v>mx){ v=mx; el.value=mx; }
       if(el.dataset.u==='pct'){ T['max'+s]=el.value; other.value = isFinite(v)? +(s*v/100).toFixed(1) : ''; }
       else { const pct=isFinite(v)? +(v/s*100).toFixed(2) : ''; T['max'+s]=pct; other.value=pct; }
       recalc(); });
@@ -557,50 +564,151 @@ function computeFloors(){
   return {N,floors,gErr};
 }
 
-/* ---------- transformer allocation per building ---------- */
-// סדר המילוי: דירות (מלמטה למעלה, קומות שלמות) ← ציבורי בניין ← מסחר ← מרתף חניה
+/* ---------- בחירת השנאים לכל הפרויקט ----------
+   צרכן = בניין שלם (דירות + ציבורי + מסחר), או מרתף החניה. צרכן לא מתפצל בין שנאים אלא אם הוא גדול משנאי אחד בהעמסה מלאה.
+   שנאי יכול להזין כמה צרכנים. סדר הבחירה: מינימום שנאים ← מינימום קו״א מותקן ← ניצול מאוזן. */
+function parkItems(){ const out=[]; if(PROJ.park.bld!==-1) PROJ.park.rows.forEach(r=>{ if(!r.conn) return; for(let i=0;i<Math.max(0,Math.round(num(r.count)));i++) out.push({kind:'park',conn:r.conn,label:r.name||'חניון',b:'p'}); }); return out; }
 function buildingItems(bi){
-  const F=computeFloors(), items=[];
-  F.floors.forEach(fl=>{ if(fl.n>0) items.push({kind:'floor',f:fl.f,n:fl.n,p:fl.p}); });
-  S.pubs.forEach(r=>{ if(!r.conn) return; for(let i=0;i<Math.max(0,Math.round(num(r.count)));i++) items.push({kind:'pub',conn:r.conn,label:'ציבורי בניין'}); });
-  S.coms.forEach(r=>{ if(!r.conn) return; for(let i=0;i<Math.max(0,Math.round(num(r.count)));i++) items.push({kind:'com',conn:r.conn,label:'מסחר / משרדים'}); });
-  if(PROJ.park.bld===bi) PROJ.park.rows.forEach(r=>{ if(!r.conn) return; for(let i=0;i<Math.max(0,Math.round(num(r.count)));i++) items.push({kind:'park',conn:r.conn,label:r.name||'חניון'}); });
+  const F=computeFloors(), items=[], J=S.jordan==='yes';
+  F.floors.forEach(fl=>{ if(fl.n>0) items.push({kind:'floor',f:fl.f,n:fl.n,p:fl.p,b:bi,J}); });
+  S.pubs.forEach(r=>{ if(!r.conn) return; for(let i=0;i<Math.max(0,Math.round(num(r.count)));i++) items.push({kind:'pub',conn:r.conn,label:'ציבורי בניין',b:bi}); });
+  S.coms.forEach(r=>{ if(!r.conn) return; for(let i=0;i<Math.max(0,Math.round(num(r.count)));i++) items.push({kind:'com',conn:r.conn,label:'מסחר / משרדים',b:bi}); });
+  if(PROJ.park.bld===bi) items.push(...parkItems());
   return {F,items};
 }
 function setOf(items){ const s={n:0,p:0,pubs:[],coms:[]}; items.forEach(it=>{ if(it.kind==='floor'){ s.n+=it.n; s.p+=it.p; } else if(it.kind==='com') s.coms.push(it.conn); else s.pubs.push(it.conn); }); return s; }
-function allocate(items, jordan){
-  const f=TXF(), cap630=630*f*Math.max(1,num(PROJ.tx.max630,100))/100, cap1000=1000*f*Math.max(1,num(PROJ.tx.max1000,100))/100, allow=PROJ.tx.allow1000!=='no';
-  const modes=S.txMode||{};
-  const L=(its,idx)=>calcLoad(setOf(its),jordan,modes[idx]);
-  const total=L(items,0);
-  if(!items.length || total.P<=0) return {total,tx:[],cap630,cap1000};
-  const mk=(size,its,load,over)=>({size,items:its,load,cap:size===1000?cap1000:cap630,over:!!over});
-  if(total.P<=cap630) return {total,tx:[mk(630,items,total)],cap630,cap1000};
-  if(allow && total.P<=cap1000) return {total,tx:[mk(1000,items,total)],cap630,cap1000};
-  const tx=[]; let cur=[];
-  for(let i=0;i<items.length;){
-    const trial=[...cur,items[i]];
-    if(L(trial,tx.length).P<=cap630){ cur=trial; i++; continue; }
-    if(!cur.length){ tx.push(mk(630,[items[i]],L([items[i]],tx.length),true)); i++; continue; }
-    tx.push(mk(630,cur,L(cur,tx.length))); cur=[];
-  }
-  if(cur.length) tx.push(mk(630,cur,L(cur,tx.length)));
-  const tot2=tx.reduce((s,t)=>s+t.load.P,0);
-  return {total,tx,cap630,cap1000};
+const modeOf=key=>(PROJ.txMode||{})[key];
+const itemsLoad=(items,mode)=>calcLoad(setOf(items),items.some(x=>x.J),mode);
+const userCap=s=>s*TXF()*Math.min(100,Math.max(1,num(PROJ.tx['max'+s],s===1000?80:100)))/100;
+const pctOf=(P,s)=>Math.ceil(P/s*100-1e-6);
+// חלוקת צרכן שגדול משנאי אחד: דירות מלמטה למעלה בקומות שלמות ← ציבורי ← מסחר ← חניון
+function splitItems(items,cap){ const parts=[]; let cur=[]; items.forEach(it=>{ if(cur.length&&itemsLoad([...cur,it]).P>cap){ parts.push(cur); cur=[]; } cur.push(it); }); if(cur.length) parts.push(cur); return parts; }
+function consumers(){
+  const keep=S, out=[]; PROJ.list.forEach((b,i)=>{ S=b; const items=buildingItems(i).items; if(items.length) out.push({id:'b'+i,b:i,name:bldName(b,i)+(PROJ.park.bld===i&&parkItems().length?' + חניון':''),items}); }); S=keep;
+  if(PROJ.park.bld===-2){ const items=parkItems(); if(items.length) out.push({id:'p',b:'p',name:'מרתף חניה',items}); }
+  out.forEach(c=>c.P=itemsLoad(c.items).P); return out.filter(c=>c.P>0);
 }
+// lim1000 – ההעמסה המרבית [kVA] לשנאי 1000 שמזין כמה צרכנים; צרכן בודד שלם יכול לעבור אותה עד 100% (מסומן raise)
+function planWith(cons,allow,lim1000){
+  const c6=userCap(630), full=allow?1000:630, lim=allow?lim1000:c6;
+  const fixed=[], blocks=[], split=[];
+  cons.forEach(c=>{ if(c.P<=full){ blocks.push(c); return; }
+    const parts=splitItems(c.items,lim); split.push({c,n:parts.length});
+    parts.forEach((items,k)=>{ const x={id:c.id+'.'+k,b:c.b,name:`${c.name} (חלק ${k+1} מתוך ${parts.length})`,items,P:itemsLoad(items).P}; (k<parts.length-1||x.P>full?fixed:blocks).push(x); }); });
+  const mk=(bs)=>{ const key=bs.map(x=>x.id).join('+'), items=bs.flatMap(x=>x.items), load=itemsLoad(items,modeOf(key)), P=load.P;
+    const size=P<=c6?630:(allow?(P<=lim||(bs.length===1&&P<=1000)?1000:0):(bs.length===1&&P<=630?630:0));
+    return {key,blocks:bs,items,load,size,over:false}; };
+  const n=blocks.length; let groups=[], exact=n<=12;
+  const cost=t=>[1,t.size,(t.load.P/t.size)**2], add=(a,b)=>a.map((v,i)=>v+b[i]), less=(a,b)=>{ for(let i=0;i<3;i++){ if(Math.abs(a[i]-b[i])>1e-9) return a[i]<b[i]; } return false; };
+  if(exact&&n){
+    const N=1<<n, G=new Array(N).fill(null), best=new Array(N), from=new Int32Array(N); best[0]=[0,0,0];
+    for(let m=1;m<N;m++){ const t=mk(blocks.filter((_,i)=>m>>i&1)); if(t.size) G[m]=t; }
+    for(let m=1;m<N;m++){ const low=m&-m; for(let q=m;q;q=(q-1)&m){ if(!(q&low)||!G[q]||!best[m^q]) continue; const c=add(best[m^q],cost(G[q])); if(!best[m]||less(c,best[m])){ best[m]=c; from[m]=q; } } }
+    for(let m=N-1;m;m^=from[m]) groups.push(G[from[m]]);
+  } else { [...blocks].sort((a,b)=>b.P-a.P).forEach(b=>{ for(let i=0;i<groups.length;i++){ const t=mk([...groups[i].blocks,b]); if(t.size){ groups[i]=t; return; } } groups.push(mk([b])); }); }
+  fixed.forEach(b=>{ const t=mk([b]); if(!t.size){ t.size=full; t.over=true; } groups.push(t); });
+  const ord=t=>Math.min(...t.blocks.map(x=>x.b==='p'?1e6:x.b))+(t.blocks[0].id.includes('.')?+t.blocks[0].id.split('.')[1]/1000:0);
+  groups.sort((a,b)=>ord(a)-ord(b));
+  groups.forEach((t,i)=>{ t.no=i+1; t.cap=t.size===1000?(allow?lim1000:1000):c6; t.raise=!t.over&&t.load.P>t.cap+1e-6?pctOf(t.load.P,t.size):0; });
+  return {tx:groups,split,exact,kva:groups.reduce((s,t)=>s+t.size,0)};
+}
+/* ---------- בדיקת תקינות הקלט – כשיש שגיאה לא מציגים תוצאה ---------- */
+const isInt=(v,min)=>/^\s*\d+\s*$/.test(String(v??''))&&+v>=min, blank=v=>String(v??'').trim()==='';
+// מחזיר [{b: בניין או null, msg, sel: השדה לסימון}]
+function inputErrors(){
+  const keep=S, out=[], many=PROJ.list.length>1; let any=false;
+  PROJ.list.forEach((b,i)=>{ S=b; const add=(msg,sel)=>out.push({b:i,msg,sel}), F=computeFloors(); let data=false, apt=false;
+    b.groups.forEach((g,gi)=>{ const G=`[data-g="${gi}"] `, noFl=blank(g.from)&&blank(g.to), used=g.types.some(t=>!blank(t.count)||!blank(t.area)||(t.rooms&&!noFl));
+      if(noFl&&!used) return; data=true;
+      ['from','to'].forEach(k=>{ if(!isInt(g[k],0)) add(`מקבץ ${gi+1}: ${blank(g[k])?'חסר':'ערך לא תקין ב'}${blank(g[k])?' שדה ':'שדה '}"${k==='from'?'מקומה':'עד קומה'}"`,G+`[data-gf=${k}]`); });
+      const er=F.gErr[gi]&&F.gErr[gi].err; if(er&&isInt(g.from,0)&&isInt(g.to,0)&&isInt(b.floors,0)) add(`מקבץ ${gi+1}: ${er.replace('שגיאה: ','')}`,G+'[data-gf=to]');
+      g.types.forEach((t,ti)=>{ const T=G+`[data-t="${ti}"] `, nm=`מקבץ ${gi+1}, סוג דירה ${ti+1}: `;
+        if(blank(t.count)) add(nm+'חסרה כמות דירות בקומה',T+'[data-tf=count]'); else if(!isInt(t.count,1)) add(nm+'כמות הדירות חייבת להיות מספר שלם, 1 ומעלה',T+'[data-tf=count]'); else apt=true;
+        if(!t.rooms) add(nm+'חסר מספר חדרים',T+'[data-tf=rooms]'); if(!t.conn) add(nm+'חסר גודל חיבור',T+'[data-tf=conn]');
+        if(!blank(t.area)&&!(num(t.area)>0)) add(nm+'שטח לא תקין',T+'[data-tf=area]'); }); });
+    if((data||!blank(b.floors))&&!isInt(b.floors,0)) add(blank(b.floors)?'חסר מספר קומות מעל קומת קרקע':'מספר הקומות לא תקין','#floors');
+    const rows=(k,nm)=>b[k].forEach((r,ri)=>{ const C=`[data-k="${k}"][data-i="${ri}"] `, dflt=k==='pubs'&&ri===0&&!r.conn&&!apt&&!data; if(dflt) return;
+      if(r.conn) data=true; if(!r.conn) add(`${nm} ${ri+1}: חסר גודל חיבור (או למחוק את השורה)`,'#connBox '+C+'[data-cf=conn]'); if(!isInt(r.count,1)) add(`${nm} ${ri+1}: הכמות חייבת להיות מספר שלם, 1 ומעלה`,'#connBox '+C+'[data-cf=count]'); });
+    rows('coms','חיבור מסחר'); rows('pubs','חיבור ציבורי');
+    if(data||!blank(b.floors)) any=true; b._e=!data; });
+  PROJ.list.forEach((b,i)=>{ if(b._e&&many&&!out.some(x=>x.b===i)) out.push({b:i,msg:'לא הוזנו נתונים – יש למלא או להסיר את הבניין',sel:'#floors'}); delete b._e; });
+  S=keep;
+  if(PROJ.park.bld!==-1) PROJ.park.rows.forEach((r,i)=>{ if(r.conn&&!isInt(r.count,1)) out.push({b:null,msg:`חיבור חניון "${r.name||i+1}": הכמות חייבת להיות מספר שלם, 1 ומעלה`,sel:`.prow[data-i="${i}"] [data-pf=count]`}); });
+  if(!(num(PROJ.tx.max630,0)>0)) out.push({b:null,msg:'חסר אחוז העמסה מותר לשנאי 630',sel:'[data-cap="630"][data-u=pct]'});
+  if(PROJ.tx.allow1000!=='no'&&!(num(PROJ.tx.max1000,0)>0)) out.push({b:null,msg:'חסר אחוז העמסה מותר לשנאי 1000',sel:'[data-cap="1000"][data-u=pct]'});
+  return any||PROJ.park.rows.some(r=>r.conn)?out:[];
+}
+const errLine=e=>(e.b==null?'':bldName(PROJ.list[e.b],e.b)+' – ')+e.msg;
+function parkMissing(){ return PROJ.park.bld!==-1&&!PROJ.park.rows.some(r=>r.conn); }
+function showErrors(E){
+  document.querySelectorAll('.fld.err').forEach(x=>x.classList.remove('err'));
+  E.filter(e=>e.b==null||e.b===PROJ.active).forEach(e=>{ const el=document.querySelector(e.sel); if(el&&el.closest('.fld')) el.closest('.fld').classList.add('err'); });
+  document.querySelectorAll('#tabs .tab[data-i]').forEach(t=>t.classList.toggle('terr',E.some(e=>e.b===+t.dataset.i)));
+  if(!E.length) return false;
+  const list=`<div class="status badb"><b>לא בוצע חישוב – יש לתקן את השדות המסומנים באדום:</b><ul style="margin:6px 0 0;padding-inline-start:20px">${E.map(e=>`<li>${esc(errLine(e))}</li>`).join('')}</ul></div>`;
+  document.getElementById('resB').innerHTML=`<h2><span class="num">6</span>השנאים שמזינים את ${esc(bldName(S,PROJ.active))}</h2>${list}`;
+  document.getElementById('resP').innerHTML=`<h2><span class="num">7</span>סיכום פרויקט – שנאים וחדרי שנאים</h2><div class="status badb">אין תוצאה עד לתיקון השגיאות (${E.length})</div>`;
+  document.getElementById('detTbl').innerHTML=''; return true;
+}
+// ייצוא ומעבר לאפליקציה אחרת – רק כשהקלט תקין
+['bPdf','bDoc','bXlsx','bGuide'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{ const E=inputErrors(); if(!E.length) return; e.stopImmediatePropagation(); alert('יש שגיאות במילוי הטופס. יש לתקן אותן קודם:\n• '+E.slice(0,12).map(errLine).join('\n• ')+(E.length>12?`\nועוד ${E.length-12}`:'')); },true));
+let PLAN_KEY='', PLAN=null;
+function planProject(){
+  const key=JSON.stringify([PROJ.list,PROJ.park,PROJ.tx,PROJ.txMode]); if(PLAN&&key===PLAN_KEY) return PLAN;
+  const allow=PROJ.tx.allow1000!=='no', u=userCap(1000), cons=consumers(), main=planWith(cons,allow,u);
+  let up=null; // העמסה גבוהה יותר לשנאי 1000 שחוסכת שנאי
+  if(allow&&main.tx.length>1&&u<1000){ const cnt=x=>planWith(cons,true,x*10).tx.length; if(cnt(100)<main.tx.length){ let lo=Math.floor(u/10),hi=100; while(hi-lo>1){ const m=(lo+hi)>>1; if(cnt(m)<main.tx.length) hi=m; else lo=m; } const pl=planWith(cons,true,hi*10); up={pct:hi,tx:pl.tx}; } }
+  const only630=allow?planWith(cons,false,0):null;
+  // מונה החניון בחדר המונים של בניין: האם מיקום צמוד לתחנה עדיף
+  let move=null, mustMove=null; const pb=PROJ.park.bld;
+  if(pb>=0&&parkItems().length){ const full=allow?1000:630, me=cons.find(c=>c.b===pb);
+    PROJ.park.bld=-2; let c2; try{ c2=consumers(); }finally{ PROJ.park.bld=pb; }
+    const m=planWith(c2,allow,u), alone=c2.find(c=>c.b===pb), r=x=>x.tx.some(t=>t.raise)?1:0;
+    if(me&&me.P>full&&(!alone||alone.P<=full)) mustMove={b:pb,P:me.P,alone:alone?alone.P:0,full};
+    if(mustMove||m.tx.length<main.tx.length||(m.tx.length===main.tx.length&&(m.split.length<main.split.length||(m.split.length===main.split.length&&(r(m)<r(main)||(r(m)===r(main)&&m.kva<main.kva)))))) move=m; }
+  PLAN={cons,allow,...main,up,only630,move,mustMove}; PLAN_KEY=key; return PLAN;
+}
+const sizesTxt=tx=>txLabel(tx.map(t=>t.size));
+const feedsTxt=t=>t.blocks.map(b=>b.name).join(' + ');
+const moveTxt=A=>`אם מונה ציבורי מרתף משותף יהיה צמוד לתחנת השנאים, אפשר לחבר את החניון לכל שנאי. ${!A.mustMove&&A.move.tx.length<A.tx.length?`יספיקו ${A.move.tx.length===1?'שנאי אחד':A.move.tx.length+' שנאים'} במקום ${A.tx.length}. `:''}התוצאה: ${sizesTxt(A.move.tx)} – ${A.move.tx.map(t=>`שנאי ${t.no} (${t.size}) מזין ${feedsTxt(t)}, ${fmt(t.load.P/t.size*100,1)}%${t.raise?` – דורש אישור העמסה של ${t.raise}%`:''}`).join('; ')}.`;
+// ההסבר לבחירה – אותו תוכן במסך ובדוחות
+function explainPlan(){
+  const A=planProject(), T=A.tx, n=T.length, out=[]; if(!n) return {lines:[],alts:[]};
+  const c6=userCap(630), c10=userCap(1000), p6=fmt(c6/6.3,1), p10=fmt(c10/10,1), shn=k=>k===1?'שנאי אחד':`${k} שנאים`;
+  out.push(['העומסים: ',A.cons.map(c=>`${c.name} – ${fmt(c.P,0)} קו״א`).join('; ')+'.']);
+  out.push(['ההעמסה המותרת: ',`שנאי 630 עד ${p6}% = ${fmt(c6,0)} קו״א`+(A.allow?`, שנאי 1000 עד ${p10}% = ${fmt(c10,0)} קו״א.`:'. שנאי 1000 לא בשימוש.')]);
+  A.cons.forEach(c=>{ const sp=A.split.find(x=>x.c===c);
+    if(sp&&A.mustMove&&c.b===A.mustMove.b) out.push([`${c.name}: `,`העומס יחד ${fmt(c.P,0)} קו״א גדול משנאי ${A.mustMove.full} אחד. כשמונה החניון בחדר המונים של הבניין אי אפשר להפריד ביניהם, ולכן אין פתרון תקין במיקום הזה. הבניין לבדו – ${fmt(A.mustMove.alone,0)} קו״א.`]);
+    else if(sp) out.push([`${c.name}: `,`העומס ${fmt(c.P,0)} קו״א גדול משנאי ${A.allow?1000:630} אחד גם ב־100%, ולכן אין ברירה אלא לחלק אותו ל־${sp.n} שנאים.`]);
+    else if(c.P>c6) out.push([`${c.name}: `,`העומס ${fmt(c.P,0)} קו״א לא נכנס בשנאי 630`+(A.allow?`. נבחר שנאי 1000 אחד ולא שני שנאי 630, כי בניין לא מתחלק בין שנאים.`:` בהעמסה של ${p6}%, אבל נכנס בו ב־${pctOf(c.P,630)}%.`)]); });
+  if(!A.mustMove) T.forEach(t=>out.push([`שנאי ${t.no} – ${t.size}: `,`${feedsTxt(t)}. עומס משותף ${fmt(t.load.P,0)} קו״א, ניצול ${fmt(t.load.P/t.size*100,1)}%.`+(t.blocks.length>1?' הצרכנים מחושבים יחד, עם מקדם התלכדות לפי סך הדירות.':'')]));
+  if(!A.mustMove) T.filter(t=>t.raise).forEach(t=>out.push(['נדרשת העלאת העמסה: ',`יש לאשר העמסה של ${t.raise}% לשנאי ${t.no} (${t.size}) במקום ${t.size===1000?p10:p6}%. אחרת היה צריך לפצל את ${feedsTxt(t)} בין שני שנאים.`]));
+  if(PROJ.park.bld===-2&&parkItems().length) out.push(['מונה החניון: ','נמצא צמוד לתחנת השנאים, ולכן החניון יכול להתחבר לכל שנאי.']);
+  if(A.move) out.push(['הצעה – מונה החניון צמוד לתחנה: ',moveTxt(A)]);
+  if(A.up&&!A.mustMove) out.push(['המלצה: ',`אם מעלים את ההעמסה של שנאי 1000 ל־${A.up.pct}% במקום ${p10}%, מספיקים ${shn(A.up.tx.length)} (${sizesTxt(A.up.tx)}) במקום ${shn(n)}.`]);
+  else if(n>1&&!A.mustMove) out.push([`למה לא ${shn(n-1)}: `,A.allow?'גם בהעמסה של 100% לא נמצאה חלוקה של בניינים שלמים לפחות שנאים.':'לא נמצאה חלוקה של בניינים שלמים לפחות שנאים.']);
+  const alts=[], row=(nm,tx,why)=>alts.push([nm,sizesTxt(tx),tx.map(t=>`${feedsTxt(t)} – ${fmt(t.load.P/t.size*100,0)}%`).join(' · '),why]);
+  if(A.mustMove) row('מונה החניון במיקום הנוכחי',T,`לא תקינה – מפצלת את ${A.cons.find(c=>c.b===A.mustMove.b).name}`); else row('נבחרה',T,T.some(t=>t.raise)?`דורשת העמסה של ${Math.max(...T.map(t=>t.raise))}%`:'בתוך ההעמסה המותרת');
+  if(A.move) row('מונה החניון צמוד לתחנה',A.move.tx,(A.mustMove?'מוצעת':'אפשרות עדיפה')+(A.move.tx.some(t=>t.raise)?` – דורשת העמסה של ${Math.max(...A.move.tx.map(t=>t.raise))}%`:' – בתוך ההעמסה המותרת'));
+  if(A.up&&!A.mustMove) row(`שנאי 1000 עד ${A.up.pct}%`,A.up.tx,'פחות שנאים – דורשת אישור העמסה גבוהה יותר');
+  if(!A.mustMove&&A.allow&&T.some(t=>t.size===630)&&T.some(t=>t.size===1000)) row('רק שנאי 1000',T.map(t=>({...t,size:1000})),'אותו מספר שנאים, עם יותר רזרבה');
+  if(A.only630&&T.some(t=>t.size===1000)) row('רק שנאי 630',A.only630.tx,A.only630.split.length?`נדחתה – מפצלת את ${A.only630.split.map(x=>x.c.name).join(', ')}`:`נדחתה – ${shn(A.only630.tx.length)}`);
+  if(A.cons.length>n&&!A.split.length) alts.push(['שנאי נפרד לכל צרכן',`${A.cons.length} שנאים`,A.cons.map(c=>c.name).join(' · '),`נדחתה – ${shn(A.cons.length)} במקום ${n}`]);
+  return {lines:out,alts};
+}
+const ALT_HEAD=['חלופה','שנאים [kVA]','חלוקה וניצול','מסקנה'];
+const TX_HEAD=['שנאי','גודל [kVA]','מזין','חישוב','עומס [kVA]','זרם [A]','העמסה מותרת [kVA]','ניצול מהשנאי'];
 function describe(items){
-  const fl=items.filter(x=>x.kind==='floor'), out=[];
-  if(fl.length){ const n=fl.reduce((s,x)=>s+x.n,0); out.push(`דירות: קומות ${fl[0].f}–${fl[fl.length-1].f} (${n} דירות)`); }
-  const cnt={}; items.filter(x=>x.kind!=='floor').forEach(x=>{ const k=x.label+' '+CONN_LBL(x.conn); cnt[k]=(cnt[k]||0)+1; });
-  Object.entries(cnt).forEach(([k,n])=>out.push((n>1?n+' × ':'')+k));
+  const by=new Map(); items.forEach(x=>{ if(!by.has(x.b)) by.set(x.b,[]); by.get(x.b).push(x); }); const out=[];
+  by.forEach((its,b)=>{ const fl=its.filter(x=>x.kind==='floor'), o=[]; if(fl.length){ const n=fl.reduce((s,x)=>s+x.n,0), a=fl[0].f, z=fl[fl.length-1].f; o.push(a===z?`דירות קומה ${a} (${n})`:`דירות קומות ${a}–${z} (${n})`); }
+    const cnt={}; its.filter(x=>x.kind!=='floor').forEach(x=>{ const k=x.label+' '+CONN_LBL(x.conn); cnt[k]=(cnt[k]||0)+1; }); Object.entries(cnt).forEach(([k,n])=>o.push((n>1?n+' × ':'')+k));
+    out.push((b==='p'?'מרתף חניה':bldName(PROJ.list[b],b))+': '+o.join(', ')); });
   return out;
 }
 function compute(bi){
   if(bi==null) bi=PROJ.active;
-  const jordan=S.jordan==='yes';
-  const {F,items}=buildingItems(bi);
-  const A=allocate(items,jordan);
-  return {...F, items, ...A, jordan};
+  const {F,items}=buildingItems(bi), A=planProject();
+  return {...F, items, total:itemsLoad(items), tx:A.tx.filter(t=>t.items.some(x=>x.b===bi)), cap630:userCap(630), cap1000:userCap(1000)};
 }
 // כל החלוקות האפשריות של השנאים לחדרים – 1 עד 3 שנאים בחדר; ראשונה: מינימום חדרים, חלוקה שווה
 function roomMixes(n){
@@ -610,14 +718,14 @@ function roomMixes(n){
   return out.sort((a,b)=>a.length-b.length || bal(a)-bal(b));
 }
 function projectSummary(){
-  const keepS=S, rows=[]; let c630=0,c1000=0;
-  PROJ.list.forEach((b,i)=>{ S=b; const R=compute(i); const n=R.floors.reduce((s,f)=>s+f.n,0);
-    R.tx.forEach(t=>t.size===1000?c1000++:c630++);
-    rows.push({name:bldName(b,i), units:n, P:R.total.P, tx:R.tx.map(t=>t.size), park:PROJ.park.bld===i}); });
+  const keepS=S, rows=[], A=planProject(), T=A.tx, nos=b=>T.filter(t=>t.items.some(x=>x.b===b)).map(t=>`${t.no} (${t.size})`).join(', ')||'–';
+  PROJ.list.forEach((b,i)=>{ S=b; const R=compute(i); rows.push({name:bldName(b,i), units:R.floors.reduce((s,f)=>s+f.n,0), P:R.total.P, tx:nos(i), park:PROJ.park.bld===i&&parkItems().length>0}); });
   S=keepS;
-  const tot=c630+c1000, opts=roomMixes(tot);
+  if(PROJ.park.bld===-2&&parkItems().length) rows.push({name:'מרתף חניה',units:'–',P:itemsLoad(parkItems()).P,tx:nos('p'),park:true});
+  const tot=T.length, opts=roomMixes(tot);
   const per=(opts.find(o=>o.join('+')===PROJ.roomMix)||opts[0]||[]);
-  return {rows,c630,c1000,tot,rooms:per.length,per,opts};
+  const bad=!!A.mustMove; if(bad) rows.forEach(r=>{ if(T.some(t=>t.items.some(x=>x.b===A.mustMove.b)&&r.tx.includes(`${t.no} (`))) r.tx='–'; });
+  return {bad,rows,T,c630:T.filter(t=>t.size===630).length,c1000:T.filter(t=>t.size===1000).length,tot,rooms:per.length,per,opts};
 }
 const txLabel=list=>{ if(!list.length) return '–'; const c={}; list.forEach(s=>c[s]=(c[s]||0)+1); return Object.entries(c).sort((a,b)=>b[0]-a[0]).map(([s,n])=>`${n} × ${s}`).join(' + '); };
 
@@ -626,46 +734,60 @@ const fmt=(v,d=1)=> (Math.round(v*10**d)/10**d).toLocaleString('he-IL');
 const esc = v => String(v??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 let LAST=null;
 function txRows(R){
-  return R.tx.map((t,i)=>({no:i+1,size:t.size,feeds:describe(t.items),mode:t.load.mode,P:t.load.P,I:t.load.P*AMP_PER_KVA,cap:t.cap,util:t.load.P/t.cap,over:t.over,L:t.load}));
+  return R.tx.map(t=>({no:t.no,key:t.key,items:t.items,raise:t.raise,size:t.size,feeds:describe(t.items),mode:t.load.mode,P:t.load.P,I:t.load.P*AMP_PER_KVA,cap:t.cap,util:t.load.P/t.size,over:t.over,L:t.load}));
 }
 function detailRows(R){
   return txRows(R).map(t=>{ const L=t.L;
     return [t.no, L.n||'–', L.n?fmt(L.k,2):'–', L.n?fmt(L.sumP):'–', L.n?fmt(L.P0):'–', L.n?fmt(L.Pg):'–', L.pubA?fmt(L.pubA,0):'–', (L.n||(L.noApt&&L.mode!=='לא ביתי'&&L.pubA))?(L.add?'כן – '+fmt(L.addKva):'לא'):'–', L.nd?fmt(L.nd.P):'–', L.win!=null?fmt(L.win):'–', L.sum!=null?fmt(L.sum):'–', fmt(L.P)]; });
 }
 const DET_HEAD=['שנאי','דירות','מקדם התלכדות','Σ שיא ביקוש [kVA]','הספק התחלתי [kVA]','אחרי גידול ×1.051 [kVA]','ציבורי + חניון [A]','תוספת 50% ציבורי (מעל 30%)','לא ביתי [kVA]','שיא חורף [kVA]','שיא קיץ [kVA]','עומס לשנאי [kVA]'];
+function txTable(rows){
+  return `<div class="tblwrap"><table><thead><tr>${TX_HEAD.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>
+    ${rows.map(t=>`<tr><td>${t.no}</td><td><b>${t.size}</b></td><td style="text-align:right">${t.feeds.map(esc).join('<br>')}</td><td>${t.L.noApt?fld(`<select data-txm="${t.key}" data-def="dom" title="שנאי שלא מזין דירות – ברירת מחדל צרכנות ביתית"><option value="dom" ${t.L.mode!=='לא ביתי'?'selected':''}>ביתית</option><option value="non" ${t.L.mode==='לא ביתי'?'selected':''}>לא ביתית</option></select>`):t.mode}</td><td>${fmt(t.P)}</td><td>${fmt(t.I,0)}</td><td>${fmt(t.cap,0)}</td><td class="${t.over||t.raise?'bad':''}">${fmt(t.util*100,1)}%</td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function wireModes(el){ el.querySelectorAll('[data-txm]').forEach(x=>x.addEventListener('change',()=>{ PROJ.txMode=PROJ.txMode||{}; PROJ.txMode[x.dataset.txm]=x.value; recalc(); })); enhance(el); }
+function moveHtml(){ const A=planProject(); if(!A.move) return ''; return `<div class="status" style="background:#fff8e6;border:1px solid #f0d48a;color:#1f2328;font-weight:400"><b>הצעה:</b> ${esc(moveTxt(A))} <button type="button" class="btn small primary" data-move="1" style="margin-top:6px" title="שינוי מיקום מונה החניון – צמוד לתחנת השנאים">מיקום מונה החניון צמוד לתחנה</button></div>`; }
+document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-move]')){ PROJ.park.bld=-2; PROJ.txMode={}; renderPark(); recalc(); } });
+function statusHtml(rows){
+  if(!rows.length) return `<div class="status">אין נתונים לחישוב</div>`;
+  const M=planProject().mustMove; if(M&&rows.some(t=>t.items.some(x=>x.b===M.b))) return `<div class="status badb">אין פתרון תקין: ${esc(bldName(PROJ.list[M.b],M.b))} עם החניון – ${fmt(M.P,0)} קו״א, יותר משנאי ${M.full} אחד, ואי אפשר לפצל אותם בין שני שנאים</div>`;
+  if(rows.some(t=>t.over)) return `<div class="status badb">חיבור בודד גדול מההעמסה המותרת – יש לבדוק מול חח״י</div>`;
+  const r=rows.filter(t=>t.raise); if(r.length) return `<div class="status badb">${r.map(t=>`שנאי ${t.no} (${t.size}) דורש אישור העמסה של ${t.raise}% – מעל ההעמסה שהוגדרה (${fmt(t.cap/t.size*100,1)}%)`).join('<br>')}</div>`;
+  return `<div class="status okb">תקין – כל שנאי בתוך ההעמסה המותרת</div>`;
+}
 function renderResults(R){
   const b=bldName(S,PROJ.active), rows=txRows(R);
-  const any=R.total.P>0;
-  const bad=rows.some(t=>t.over);
-  const st = !any ? `<div class="status">אין נתונים לחישוב</div>` : bad ? `<div class="status badb">חיבור בודד גדול מהעמסה המותרת של שנאי 630 – יש לבדוק מול חח״י</div>` : `<div class="status okb">תקין – כל שנאי בתוך ההעמסה המותרת</div>`;
-  document.getElementById('resB').innerHTML = `<h2><span class="num">6</span>שנאים לבניין – ${esc(b)}</h2>
-    <div class="kpis">
-      <div class="kpi main"><b>${txLabel(R.tx.map(t=>t.size))}</b><small>שנאים לבניין [kVA]</small></div>
-      <div class="kpi"><b>${fmt(R.total.P,0)}</b><small>עומס כולל לבניין [kVA]</small></div>
-      <div class="kpi"><b>${fmt(R.total.P*AMP_PER_KVA,0)}</b><small>זרם כולל [A]</small></div>
-      <div class="kpi"><b>${R.total.mode}</b><small>אופן חישוב חח״י</small></div>
-    </div>${st}
-    <div class="tblwrap"><table><thead><tr><th>שנאי</th><th>גודל [kVA]</th><th>מזין</th><th>חישוב</th><th>עומס [kVA]</th><th>זרם [A]</th><th>העמסה מותרת [kVA]</th><th>ניצול</th></tr></thead><tbody>
-    ${rows.map(t=>`<tr><td>${t.no}</td><td><b>${t.size}</b></td><td style="text-align:right">${t.feeds.map(esc).join('<br>')}</td><td>${t.L.noApt?fld(`<select data-txm="${t.no-1}" data-def="dom" title="שנאי שלא מזין דירות – ברירת מחדל צרכנות ביתית"><option value="dom" ${t.L.mode!=='לא ביתי'?'selected':''}>ביתית</option><option value="non" ${t.L.mode==='לא ביתי'?'selected':''}>לא ביתית</option></select>`):t.mode}</td><td>${fmt(t.P)}</td><td>${fmt(t.I,0)}</td><td>${fmt(t.cap,0)}</td><td class="${t.util>1?'bad':''}">${Math.round(t.util*100)}%</td></tr>`).join('')}
-    </tbody></table></div>`;
   const rb=document.getElementById('resB');
-  rb.querySelectorAll('[data-txm]').forEach(el=>el.addEventListener('change',()=>{ S.txMode=S.txMode||{}; S.txMode[el.dataset.txm]=el.value; recalc(); }));
-  enhance(rb);
-  const PS=projectSummary();
-  document.getElementById('resP').innerHTML = `<h2><span class="num">7</span>סיכום פרויקט – שנאים וחדרי שנאים</h2>
+  rb.innerHTML = `<h2><span class="num">6</span>השנאים שמזינים את ${esc(b)}</h2>
     <div class="kpis">
-      <div class="kpi main"><b>${PS.tot}</b><small>סה״כ שנאים</small></div>
-      <div class="kpi"><b>${PS.c630}</b><small>שנאי 630</small></div>
-      <div class="kpi"><b>${PS.c1000}</b><small>שנאי 1000</small></div>
-      <div class="kpi main"><b>${PS.rooms}</b><small>חדרי שנאים${PS.rooms?' ('+PS.per.join('+')+')':''}</small></div>
-    </div>
-    ${PS.tot?`<div class="grid g2" style="margin-bottom:10px"><label class="f"><span class="lbl">חלוקת השנאים לחדרי שנאים</span>${fld(`<select id="roomMix" data-def="${PS.opts[0].join('+')}" title="בחירת מספר השנאים בכל חדר – 1 עד 3 שנאים בחדר">${PS.opts.map(o=>`<option value="${o.join('+')}" ${o.join('+')===PS.per.join('+')?'selected':''}>${o.length} חדרים: ${o.join(' + ')} שנאים</option>`).join('')}</select>`)}</label><span></span></div>`:''}
-    <div class="tblwrap"><table><thead><tr><th>בניין</th><th>יח״ד</th><th>חניון</th><th>עומס [kVA]</th><th>שנאים [kVA]</th></tr></thead><tbody>
-    ${PS.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.units}</td><td>${r.park?'✔':''}</td><td>${fmt(r.P,0)}</td><td><b>${txLabel(r.tx)}</b></td></tr>`).join('')}
+      <div class="kpi main"><b>${planProject().mustMove&&R.tx.some(t=>t.items.some(x=>x.b===planProject().mustMove.b))?'–':txLabel(R.tx.map(t=>t.size))}</b><small>שנאים שמזינים את הבניין [kVA]</small></div>
+      <div class="kpi"><b>${fmt(R.total.P,0)}</b><small>עומס הבניין לבדו [kVA]</small></div>
+      <div class="kpi"><b>${fmt(R.total.P*AMP_PER_KVA,0)}</b><small>זרם הבניין לבדו [A]</small></div>
+      <div class="kpi"><b>${R.total.mode}</b><small>אופן חישוב חח״י</small></div>
+    </div>${statusHtml(rows)}${planProject().mustMove?'':txTable(rows)}
+    ${!planProject().mustMove&&rows.some(t=>new Set(t.feeds).size>1)?'<div class="muted" style="margin-top:6px">השנאי משותף לכמה צרכנים – העומס והניצול הם של השנאי כולו.</div>':''}`;
+  wireModes(rb);
+  const PS=projectSummary(), all=txRows({tx:PS.T}), E=explainPlan(), rp=document.getElementById('resP');
+  rp.innerHTML = `<h2><span class="num">7</span>סיכום פרויקט – שנאים וחדרי שנאים</h2>
+    <div class="kpis">
+      <div class="kpi main"><b>${PS.bad?'–':PS.tot}</b><small>סה״כ שנאים</small></div>
+      <div class="kpi"><b>${PS.bad?'–':PS.c630}</b><small>שנאי 630</small></div>
+      <div class="kpi"><b>${PS.bad?'–':PS.c1000}</b><small>שנאי 1000</small></div>
+      <div class="kpi main"><b>${PS.bad?'–':PS.rooms}</b><small>חדרי שנאים${PS.rooms&&!PS.bad?' ('+PS.per.join('+')+')':''}</small></div>
+    </div>${statusHtml(all)}${moveHtml()}
+    ${PS.tot&&!PS.bad?`<div class="grid g2" style="margin-bottom:10px"><label class="f"><span class="lbl">חלוקת השנאים לחדרי שנאים</span>${fld(`<select id="roomMix" data-def="${PS.opts[0].join('+')}" title="בחירת מספר השנאים בכל חדר – 1 עד 3 שנאים בחדר">${PS.opts.map(o=>`<option value="${o.join('+')}" ${o.join('+')===PS.per.join('+')?'selected':''}>${o.length} חדרים: ${o.join(' + ')} שנאים</option>`).join('')}</select>`)}</label><span></span></div>`:''}
+    ${PS.bad?'':txTable(all)}
+    <h3>לפי צרכן</h3>
+    <div class="tblwrap"><table><thead><tr><th>צרכן</th><th>יח״ד</th><th>חניון</th><th>עומס לבדו [kVA]</th><th>מוזן משנאי</th></tr></thead><tbody>
+    ${PS.rows.map(r=>`<tr><td>${esc(r.name)}</td><td>${r.units}</td><td>${r.park?'✔':''}</td><td>${fmt(r.P,0)}</td><td><b>${r.tx}</b></td></tr>`).join('')}
     </tbody></table></div>
+    ${E.lines.length?`<h3 id="whyTx">איך נבחרה כמות השנאים</h3><div style="line-height:1.7;font-size:14px">${E.lines.map(([k,t])=>`<div><b>${esc(k)}</b>${esc(t)}</div>`).join('')}</div>
+    <h3>החלופות שנבדקו</h3><div class="tblwrap"><table><thead><tr>${ALT_HEAD.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${E.alts.map((r,i)=>`<tr>${r.map((c,j)=>`<td style="${j===2?'text-align:right;':''}${i?'':'font-weight:700'}">${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:''}
     <div class="muted" style="margin-top:6px">חדר שנאים מכיל 1 עד 3 שנאים – מעבר לכך נפתח חדר נוסף.</div>`;
-  const rm=document.getElementById('roomMix'); if(rm){ rm.addEventListener('change',()=>{ PROJ.roomMix=rm.value; recalc(); }); enhance(document.getElementById('resP')); }
-  document.getElementById('detTbl').innerHTML = `<thead><tr>${DET_HEAD.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${detailRows(R).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
+  const rm=document.getElementById('roomMix'); if(rm) rm.addEventListener('change',()=>{ PROJ.roomMix=rm.value; recalc(); });
+  wireModes(rp);
+  document.getElementById('detTbl').innerHTML = PS.bad?'':`<thead><tr>${DET_HEAD.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${detailRows({tx:PS.T}).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
 function recalc(){
   persist();
@@ -678,12 +800,13 @@ function recalc(){
   const c6=document.getElementById('cap630'), c10=document.getElementById('cap1000');
   if(c6) c6.textContent=fmt(R.cap630,0)+' kVA'; if(c10) c10.textContent= PROJ.tx.allow1000==='no'?'לא בשימוש':fmt(R.cap1000,0)+' kVA';
   { const si=substItems(), el=document.getElementById('starNote'); el.style.display=si.length?'block':'none'; el.innerHTML='<b>דירות המסומנות ✱:</b><br>'+si.join('<br>'); }
-  renderResults(R);
+  const bad=showErrors(inputErrors()); if(!bad) renderResults(R);
+  const ph=document.getElementById('parkHint'); if(ph) ph.innerHTML=(bad?'':moveHtml())+(parkMissing()?'<div class="muted" style="margin:4px 0 8px;color:var(--bad)">לא הוזן חיבור לחניון – החניון לא נכלל בחישוב. אם אין מרתף, לבחור "אין מרתף חניה".</div>':'');
 }
 
 /* ---------- toolbar ---------- */
 function fullRender(){ S.project=PROJ.project; renderTabs(); loadTop(); renderGroups(); renderConns(); renderPark(); renderTx(); enhance(document.getElementById('inputs')); recalc(); }
-document.getElementById('bReset').addEventListener('click',()=>{ if(!confirm('לאפס את כל השדות?')) return; S=emptyState(); PROJ={project:'',list:[S],active:0,tx:{...DEF_TX},park:defPark()}; fullRender(); });
+document.getElementById('bReset').addEventListener('click',()=>{ if(!confirm('לאפס את כל השדות?')) return; S=emptyState(); PROJ={v:2,txMode:{},project:'',list:[S],active:0,tx:{...DEF_TX},park:defPark()}; fullRender(); });
 const fname = ext => `שנאים חחי - ${PROJ.project||'פרויקט'}.${ext}`;
 function download(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();},500); }
 document.getElementById('bSave').addEventListener('click',()=>download(new Blob([JSON.stringify(PROJ,null,1)],{type:'application/json'}), fname('json')));
@@ -695,25 +818,27 @@ const todayStr = () => new Date().toLocaleDateString('he-IL');
 const RC = {red:'#c8202f', dark:'#1f2328', muted:'#5f6670', line:'#cfd4da', head:'#f3f4f6', soft:'#fff4ef'};
 const LOGO = () => document.querySelector('header img').src;
 const settingsTxt = () => `שנאי יבש בתחט״פ · 630 עד ${num(PROJ.tx.max630,100)}% · 1000: ${PROJ.tx.allow1000==='no'?'לא בשימוש':'עד '+num(PROJ.tx.max1000,100)+'%'}`;
+const txCells=R=>txRows(R).map(t=>[t.no,t.size,t.feeds.join(' · '),t.mode,fmt(t.P),fmt(t.I,0),fmt(t.cap,0),fmt(t.util*100,1)+'%']);
 function projectSection(){
-  const PS=projectSummary();
+  const PS=projectSummary(), E=explainPlan();
   return [
-    {title:'פרטי פרויקט והגדרות', kv:[['שם פרויקט',PROJ.project||'–'],['מספר בניינים',PROJ.list.length],['סוג שנאי','יבש בתחט״פ'],['העמסה מותרת שנאי 630',num(PROJ.tx.max630,100)+'% = '+fmt(630*num(PROJ.tx.max630,100)/100)+' kVA'],['שנאי 1000',PROJ.tx.allow1000==='no'?'לא בשימוש – רק 630':'בשימוש – העמסה מותרת '+num(PROJ.tx.max1000,100)+'% = '+fmt(1000*num(PROJ.tx.max1000,100)/100)+' kVA'],['מרתף חניה משויך ל',PROJ.park.bld<0?'אין מרתף חניה':bldName(PROJ.list[PROJ.park.bld]||{},PROJ.park.bld)]]},
-    {title:'סיכום פרויקט – שנאים וחדרי שנאים', kpi:[['סה״כ שנאים',PS.tot],['שנאי 630',PS.c630],['שנאי 1000',PS.c1000],['חדרי שנאים',PS.rooms+(PS.rooms?' ('+PS.per.join('+')+')':'')]],
-      head:['בניין','יח״ד','חניון','עומס [kVA]','שנאים [kVA]'], rows:PS.rows.map(r=>[r.name,r.units,r.park?'✔':'–',fmt(r.P,0),txLabel(r.tx)]), note:'חדר שנאים מכיל 1 עד 3 שנאים – מעבר לכך נפתח חדר נוסף.'}
+    {title:'פרטי פרויקט והגדרות', kv:[['שם פרויקט',PROJ.project||'–'],['מספר בניינים',PROJ.list.length],['סוג שנאי','יבש בתחט״פ'],['העמסה מותרת שנאי 630',num(PROJ.tx.max630,100)+'% = '+fmt(630*num(PROJ.tx.max630,100)/100)+' kVA'],['שנאי 1000',PROJ.tx.allow1000==='no'?'לא בשימוש – רק 630':'בשימוש – העמסה מותרת '+num(PROJ.tx.max1000,100)+'% = '+fmt(1000*num(PROJ.tx.max1000,100)/100)+' kVA'],['מיקום מונה ציבורי מרתף משותף',PROJ.park.bld===-1?'אין מרתף חניה':PROJ.park.bld===-2?'צמוד לתחנת השנאים':'בחדר המונים של '+bldName(PROJ.list[PROJ.park.bld]||{},PROJ.park.bld)]]},
+    {title:'סיכום פרויקט – שנאים וחדרי שנאים', kpi:PS.bad?[['כמות שנאים','אין פתרון תקין']]:[['סה״כ שנאים',PS.tot],['שנאי 630',PS.c630],['שנאי 1000',PS.c1000],['חדרי שנאים',PS.rooms+(PS.rooms?' ('+PS.per.join('+')+')':'')]],
+      head:['צרכן','יח״ד','חניון','עומס לבדו [kVA]','מוזן משנאי'], rows:PS.rows.map(r=>[r.name,r.units,r.park?'✔':'–',fmt(r.P,0),r.tx]), note:'חדר שנאים מכיל 1 עד 3 שנאים – מעבר לכך נפתח חדר נוסף.'},
+    ...(PS.bad?[]:[{title:'השנאים בפרויקט', head:TX_HEAD, rows:txCells({tx:PS.T}), wide:2}]),
+    ...(E.lines.length?[{title:'איך נבחרה כמות השנאים', method:E.lines},{title:'החלופות שנבדקו', head:ALT_HEAD, rows:E.alts, wide:2}]:[]),
+    ...(PS.bad?[]:[{title:'פירוט החישוב לכל שנאי לפי מחשבון חח״י', head:DET_HEAD, rows:detailRows({tx:PS.T}), small:true}])
   ];
 }
 function buildingSections(bi){
-  const R=LAST, rows=txRows(R), tn=R.floors.reduce((s,f)=>s+f.n,0), tp=R.floors.reduce((s,f)=>s+f.p,0);
+  const R=LAST, tn=R.floors.reduce((s,f)=>s+f.n,0), tp=R.floors.reduce((s,f)=>s+f.p,0);
   const nm=bldName(S,bi);
   const groups=[]; S.groups.forEach((g,gi)=>g.types.forEach(t=>{ if(!t.count&&!t.rooms) return; const dm=demand(t.rooms,t.conn); groups.push([gi+1,`${g.from}–${g.to}`,num(t.count),t.rooms?ROOM_LBL[t.rooms]:'–',t.area===''?'–':num(t.area),t.conn?CONN_LBL(t.conn):'–',dm.subst?fmt(dm.p)+' ✱':fmt(dm.p)]); }));
   const conns=[]; S.pubs.forEach(r=>r.conn&&conns.push(['ציבורי בניין',CONN_LBL(r.conn),num(r.count)])); S.coms.forEach(r=>r.conn&&conns.push(['מסחר / משרדים',CONN_LBL(r.conn),num(r.count)]));
   if(PROJ.park.bld===bi) PROJ.park.rows.forEach(r=>r.conn&&conns.push([r.name||'חניון',CONN_LBL(r.conn),num(r.count)]));
   return [
-    {title:`${nm} – נתונים`, kv:[['בניין',nm],['קומות מעל קרקע',R.N],['סה״כ יח״ד',tn],['Σ שיא ביקוש דירתי [kVA]',fmt(tp)],['אזור בקעת הירדן והערבה',S.jordan==='yes'?'כן':'לא'],['עומס כולל לבניין [kVA]',fmt(R.total.P)]]},
-    {title:`${nm} – שנאים`, kpi:[['שנאים לבניין',txLabel(R.tx.map(t=>t.size))],['עומס כולל [kVA]',fmt(R.total.P,0)]],
-      head:['שנאי','גודל [kVA]','מזין','חישוב','עומס [kVA]','זרם [A]','העמסה מותרת [kVA]','ניצול'], rows:rows.map(t=>[t.no,t.size,t.feeds.join(' · '),t.mode,fmt(t.P),fmt(t.I,0),fmt(t.cap,0),Math.round(t.util*100)+'%']), wide:2},
-    {title:`${nm} – פירוט חישוב לפי מחשבון חח״י`, head:DET_HEAD, rows:detailRows(R), small:true},
+    {title:`${nm} – נתונים`, kv:[['בניין',nm],['קומות מעל קרקע',R.N],['סה״כ יח״ד',tn],['Σ שיא ביקוש דירתי [kVA]',fmt(tp)],['אזור בקעת הירדן והערבה',S.jordan==='yes'?'כן':'לא'],['עומס הבניין לבדו [kVA]',fmt(R.total.P)]]},
+    ...(planProject().mustMove?[]:[{title:`${nm} – שנאים מזינים`, head:TX_HEAD, rows:txCells(R), wide:2}]),
     {title:`${nm} – חיבורים ציבוריים, מסחר וחניון`, head:['חיבור','גודל','כמות'], rows:conns.length?conns:[['אין','–','–']]},
     {title:`${nm} – מקבצי קומות ודירות`, head:['מקבץ','קומות','דירות בקומה','חדרים','שטח [מ״ר]','גודל חיבור','שיא ביקוש לדירה [kVA]'], rows:groups, note:substItems().join('\n')}
   ];
@@ -724,8 +849,8 @@ const METHOD=[
   ['לא ביתי: ','Σ (כמות × מקדם ניצול × זרם החיבור) × מקדם התלכדות לא ביתי.'],
   ['שנאי ללא דירות: ','ברירת מחדל צרכנות ביתית – 50% מהספק החיבורים הציבוריים (כלל הציבורי של המחשבון); ניתן לבחור צרכנות לא ביתית.'],
   ['מעורב: ','שיא חורף = ביתי + 0.5 × לא ביתי; שיא קיץ = 0.7 × ביתי + לא ביתי; נבחר הגבוה.'],
-  ['בחירת שנאי: ','חח״י עובדת עם 630 ו־1000 קו״א. עד העמסת 630 – שנאי 630; עד העמסת 1000 (לפי האחוז שנבחר) – שנאי 1000; מעבר לכך – שנאי 630 נוספים. כל שנאי מחושב בנפרד.'],
-  ['סדר מילוי: ','דירות מלמטה למעלה בקומות שלמות, אחר כך ציבורי בניין, מסחר ומרתף החניה.'],
+  ['בחירת שנאים: ','חח״י עובדת עם 630 ו־1000 קו״א. בניין לא מתחלק בין שנאים אלא אם הוא גדול משנאי אחד בהעמסה מלאה, ושנאי יכול להזין כמה צרכנים. נבחרת החלוקה עם הכי מעט שנאים, ואחר כך עם הכי מעט קו״א מותקן.'],
+  ['בניין שחייב להתחלק: ','דירות מלמטה למעלה בקומות שלמות, אחר כך ציבורי בניין ומסחר.'],
   ['מקור: ','מחשבון העומסים של חח״י, נוהל הרשת הארצית 733-006-004-010.']
 ];
 
@@ -763,7 +888,7 @@ function secBlocks(secs){
     let h=rTitle(++n,s.title);
     if(s.kv) h+=`<table dir="rtl" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%">${s.kv.map(([k,v])=>`<tr><td style="border:1px solid ${RC.line};padding:5px 8px;font-size:9.5pt;text-align:right;background:${RC.head};color:${RC.muted};width:40%">${esc(k)}</td><td style="border:1px solid ${RC.line};padding:5px 8px;font-size:9.5pt;text-align:right;font-weight:bold">${esc(v)}</td></tr>`).join('')}</table>`;
     if(s.kpi) h+=`<table dir="rtl" width="100%" cellspacing="6" cellpadding="0" style="width:100%;border-collapse:separate"><tr>${s.kpi.map(([k,v],i)=>`<td style="border:2px solid ${i?RC.line:RC.red};padding:8px 6px;text-align:center"><div style="font-size:9.5pt;color:${RC.muted}">${esc(k)}</div><div style="font-size:18pt;font-weight:bold;color:${i?RC.dark:RC.red}">${esc(v)}</div></td>`).join('')}</tr></table>`;
-    if(s.method) h+=`<table dir="rtl" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%"><tr><td style="background:${RC.head};border:1px solid ${RC.line};padding:9px 12px;font-size:9pt;line-height:1.75;text-align:right">${s.method.map(([b,t])=>`<b>${b}</b>${esc(t)}`).join('<br>')}</td></tr></table>`;
+    if(s.method) h+=`<table dir="rtl" width="100%" cellspacing="0" cellpadding="0" style="border-collapse:collapse;width:100%"><tr><td style="background:${RC.head};border:1px solid ${RC.line};padding:9px 12px;font-size:9pt;line-height:1.75;text-align:right">${s.method.map(([b,t])=>`<b>${esc(b)}</b>${esc(t)}`).join('<br>')}</td></tr></table>`;
     if(s.head){
       const chunk=28;
       for(let i=0;i<Math.max(1,s.rows.length);i+=chunk){ blocks.push((i?'':h)+rTable(s.head,s.rows.slice(i,i+chunk),{fs:s.small?'8pt':'9pt',wide:s.wide})); h=''; }
@@ -1091,9 +1216,72 @@ document.getElementById('fImport').addEventListener('change',async e=>{
     const proj=PROJ.project||'';
     PROJ.project=proj;
     PROJ.list=sel.map(b=>{ const st=emptyState(); st.project=proj; st.building=(/^\d+$|^[A-Za-zא-ת]\d*$/.test(b.name)?'בניין ':'')+b.name; st.floors=b.floors; st.groups=b.groups; return st; });
-    PROJ.active=0; S=PROJ.list[0]; fullRender();
+    PROJ.active=0; PROJ.txMode={}; S=PROJ.list[0]; fullRender();
   } finally { btn.disabled=false; btn.innerHTML=old; }
 });
+
+/* ---- קבלת נתונים מאפליקציה אחרת של המשרד + כפתור חזרה ---- */
+const TK_HANDOFF=(function(KEY){ let h=null; try{ const u=new URL(location.href);
+  if(u.searchParams.has('handoff')){ const o=JSON.parse(localStorage.getItem('tiktin_handoff')||'null');
+    if(o&&o.to===KEY&&Date.now()-o.ts<1800000){ h=o; localStorage.removeItem('tiktin_handoff'); sessionStorage.setItem('tiktin_return_'+KEY,JSON.stringify({url:o.returnUrl,title:o.fromTitle})); }
+    u.searchParams.delete('handoff'); history.replaceState(null,'',u.pathname+u.search+u.hash); }
+  const r=JSON.parse(sessionStorage.getItem('tiktin_return_'+KEY)||'null');
+  if(r&&r.url){ const a=document.createElement('a'); a.href=r.url; a.className='btn tk-back'; a.textContent='↩ חזרה ל'+r.title; a.title='חזרה לאפליקציה הקודמת – הנתונים שמולאו שם נשמרו'; a.style.cssText='text-decoration:none;border-color:#c8202f;color:#c8202f;font-weight:600;white-space:nowrap'; a.addEventListener('click',()=>{ try{ sessionStorage.removeItem('tiktin_return_'+KEY); }catch(e){} }); document.querySelector('header').appendChild(a); }
+}catch(e){} return h; })('iec-transformers');
+const nm0=x=>String(x||'').trim().replace(/^(בניין|בנין)\s+/,'').trim();
+// מילוי מהנחיות החשמל (2.2). אותו פרויקט: תמהיל הדירות וההגדרות שכבר הוזנו כאן נשארים. NOTES – מה להשלים או לאשר
+const HO_NOTES=[];
+function fromGuide(h,merge){
+  const old=merge?PROJ.list:[], used=new Set();
+  const list=h.buildings.map(b=>{ const o=old.find(x=>!used.has(x)&&nm0(x.building)===nm0(b.name)); if(o) used.add(o);
+    const st=o||emptyState(), nm=o?bldName(o,0):(/^\d+$|^[A-Za-zא-ת]\d*$/.test(b.name)?'בניין ':'')+b.name; st.building=nm; st.project=h.project||'';
+    const has=o&&o.groups.some(g=>g.types.some(t=>num(t.count)>0&&t.rooms)), cnt=has?o.groups.reduce((s,g)=>s+(num(g.to)-num(g.from)+1)*g.types.reduce((a,t)=>a+num(t.count),0),0):0;
+    if(b.floors) st.floors=+b.floors;
+    if(has){ if(b.units&&cnt!==+b.units) HO_NOTES.push(`${nm}: כאן יש ${cnt} דירות ובהנחיות החשמל ${b.units} – התמהיל שכאן נשאר, יש לבדוק.`); if(o.groups.some(g=>num(g.to)>num(st.floors))) HO_NOTES.push(`${nm}: מספר הקומות השתנה ל־${st.floors} – יש לעדכן את מקבצי הקומות.`); }
+    else if(b.list&&b.list.length){ st.groups=[]; b.list.forEach((n,i)=>{ const g=st.groups[st.groups.length-1]; if(g&&g.types[0].count===n) g.to=i+1; else st.groups.push({from:i+1,to:i+1,types:[{count:n,rooms:'',area:'',conn:'',auto:true}]}); });
+      if(num(st.floors)<b.list.length) st.floors=b.list.length; HO_NOTES.push(`${nm}: בהנחיות אין תמהיל דירות – מולאה כמות הדירות בלבד. יש להשלים מספר חדרים, ורק אז יתקבל חישוב.`); }
+    else HO_NOTES.push(`${nm}: חסרים מספר דירות וקומות – יש למלא את מקבצי הקומות.`);
+    st.pubs=[{conn:b.pub,count:1,auto:false}]; st.coms=(b.coms||[]).map(c=>({conn:c.conn,count:c.count,auto:false,...(c.src?{src:c.src}:{})}));
+    return st; });
+  old.forEach(x=>{ if(!used.has(x)&&(x.building||x.groups.some(g=>g.types.some(t=>num(t.count)>0)))){ list.push(x); HO_NOTES.push(`${bldName(x,list.length-1)}: קיים כאן ולא בהנחיות החשמל – נשאר. אם הוסר, יש למחוק אותו.`); } });
+  if(!merge) PROJ={v:2,txMode:{},project:'',list:[],active:0,tx:{...DEF_TX},park:defPark()};
+  const at=merge&&PROJ.park.bld>=0?PROJ.list[PROJ.park.bld]:null;
+  PROJ.project=h.project||''; PROJ.list=list; PROJ.active=0; PROJ.txMode={}; S=list[0];
+  if(at) PROJ.park.bld=Math.max(0,list.indexOf(at));
+  if(h.park){ if(!h.park.has){ PROJ.park.bld=-1; } else { const k=h.park.at==='trafo'?-2:h.park.at?PROJ.list.findIndex(x=>nm0(x.building)===nm0(h.park.at)):-9;
+    if(k!==-9) PROJ.park.bld=k===-1?0:k; else { if(PROJ.park.bld===-1) PROJ.park.bld=0; if(!h.park.hv) HO_NOTES.push('בהנחיות עוד לא נקבע מיקום מונה ציבורי מרתף משותף – יש לבחור אותו כאן.'); }
+    if(h.park.hv) HO_NOTES.push('החניון בחיבור מתח גבוה – לא נכנס לשנאי חח״י, ולכן לא מולא.');
+    PROJ.park.rows=h.park.hv?[]:[{name:'ציבורי חניון',conn:h.park.base||'',count:1},...(h.park.ev?[{name:'טעינת רכבים',conn:h.park.ev,count:1}]:[])]; } }
+  (h.notes||[]).forEach(x=>HO_NOTES.push(x));
+}
+if(TK_HANDOFF&&TK_HANDOFF.state) try{ fromGuide(TK_HANDOFF.state,!!TK_HANDOFF.merge); persist(); const d=document.createElement('div'); d.id='hoNote'; d.className='imphelp';
+  d.innerHTML=`<b>הנתונים מולאו מאפליקציה 2.2 – ${esc(TK_HANDOFF.fromTitle)}.</b>${HO_NOTES.length?`<ul>${HO_NOTES.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<button type="button" class="btn small" style="margin-top:6px">סגירה</button>`;
+  d.querySelector('button').onclick=()=>d.remove(); document.querySelector('.toolbar').after(d); }catch(e){ alert('קליטת הנתונים מאפליקציה 2.2 נכשלה – הטופס שהיה כאן נשאר.'); }
+
+/* ---- מעבר לאפליקציה 2.2 – הנחיות חשמל ---- */
+function guideState(){
+  const keep=S, notes=[], PS=projectSummary(), up=c=>{ const x=String(c||'').toUpperCase(); if(x==='1X40'){ return '3X25'; } return x; };
+  const buildings=PROJ.list.map((b,i)=>{ S=b; const F=computeFloors().floors, u=F.reduce((s,f)=>s+f.n,0), mx=Math.max(0,...F.map(f=>f.n)), nm=bldName(b,i), o={name:nm0(nm)||nm};
+    if(num(b.floors)>0) o.floors=String(num(b.floors)); if(u) o.units=String(u); if(mx) o.perFloor=String(mx);
+    const pb=b.pubs.filter(r=>r.conn&&num(r.count)>0); if(pb.length) o.pubSize=up(pb[0].conn); if(pb.length>1||(pb[0]&&num(pb[0].count)>1)) notes.push(`${nm}: כמה חיבורים ציבוריים – הועבר רק ${up(pb[0].conn)}.`);
+    const c=b.coms.filter(r=>r.conn&&num(r.count)>0&&r.src!=='pub'); o.com=c.length>0; if(c.length){ o.comConns=c.map(r=>({sz:up(r.conn),n:String(num(r.count))})); o.ccTouched=true; if(c.some(r=>r.conn==='1x40')) notes.push(`${nm}: חיבור מסחר 1X40A לא קיים ב-2.2 – מולא 3X25.`); }
+    return o; }); S=keep;
+  const P={}, rows=PROJ.park.bld===-1?[]:PROJ.park.rows.filter(r=>r.conn&&num(r.count)>0);
+  if(PROJ.park.bld===-1) P.has=false;
+  else if(rows.length){ P.has=true; P.baseAt=PROJ.park.bld===-2?'trafo':nm0(bldName(PROJ.list[PROJ.park.bld],PROJ.park.bld))||bldName(PROJ.list[PROJ.park.bld],PROJ.park.bld); const ev=rows.find(r=>/טעינ/.test(r.name)), base=rows.find(r=>r!==ev)||ev; P.baseSize=up(base.conn); P.evSep=!!(ev&&ev!==base); if(P.evSep) P.evSize=up(ev.conn);
+    if(rows.length>(P.evSep?2:1)||rows.some(r=>num(r.count)>1)) notes.push('בחניון יש יותר חיבורים ממה שיש ב-2.2 – הועברו חיבור החניון וחיבור הטעינה בלבד.'); }
+  if(PS.tot&&!PS.bad) notes.push(`חדרי השנאים מולאו לפי החישוב: ${PS.tot} שנאים (${sizesTxt(PS.T)}) ${PS.rooms===1?'בחדר אחד':'ב־'+PS.rooms+' חדרים'}.`);
+  const MM=planProject().mustMove; if(MM) notes.push('ב-1.3 אין פתרון שנאים תקין כשמונה החניון במיקום הנוכחי – מומלץ למקם אותו צמוד לתחנה.');
+  if(!PS.bad) PS.T.filter(t=>t.raise).forEach(t=>notes.push(`שנאי ${t.no} (${t.size}) דורש אישור העמסה של ${t.raise}%.`));
+  return {project:{name:PROJ.project||''},buildings,parking:P,trafo:PS.tot&&!PS.bad?{req:true,rooms:PS.per.slice()}:null,notes};
+}
+document.getElementById('bGuide').addEventListener('click',()=>{
+  if(PROJ.list.length>12){ alert('באפליקציה 2.2 אפשר עד 12 בניינים'); return; }
+  let old=null; try{ old=JSON.parse(localStorage.getItem('tiktin-arch-guidelines-v1')||'null'); }catch(e){}
+  const nm=(PROJ.project||'').trim(), on=String(old&&old.project&&old.project.name||'').trim(), has=old&&(on||(old.buildings||[]).some(b=>b.units||b.floors||b.kva)), same=!!(has&&nm&&on===nm);
+  if(has&&!same&&!confirm(`באפליקציה 2.2 פתוח טופס אחר: ${on||'ללא שם'}.\nהמעבר יחליף אותו. אם הוא לא נשמר שם – כדאי לשמור קודם.\nלהחליף ולעבור?`)) return;
+  try{ localStorage.setItem('tiktin_handoff',JSON.stringify({to:'guidelines',ts:Date.now(),merge:same,fromTitle:'קביעת כמות שנאים',fromNo:'1.3',returnUrl:location.href.split('?')[0].split('#')[0],state:guideState()})); }catch(e){ alert('הדפדפן חסם את העברת הנתונים'); return; }
+  location.href='../residential-guidelines/?handoff=1'; });
 
 fullRender();
 </script>
