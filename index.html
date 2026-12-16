@@ -139,6 +139,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 20px}
     <input type="file" id="fLoad" accept=".json" hidden>
   </div>
   <div class="tgrp">
+    <button class="btn primary" id="bOrders" title="פתיחת אפליקציה 1.4 – פתיחת הזמנות חברת חשמל, עם הבניינים, תמהיל הדירות והחיבורים מהטופס הזה">מעבר לפתיחת הזמנות (1.4) ←</button>
     <button class="btn primary" id="bGuide" title="פתיחת אפליקציה 2.2 – הנחיות חשמל לאדריכל, עם הבניינים, החיבורים וחדרי השנאים מהטופס הזה">מעבר להנחיות חשמל (2.2) ←</button>
     <button class="btn" id="bXlsx" title="ייצוא החישוב לקובץ אקסל">ייצוא Excel</button>
     <button class="btn" id="bDoc" title="ייצוא החישוב לקובץ וורד">ייצוא Word</button>
@@ -263,7 +264,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 20px}
 <footer>טיקטין תכנון חשמל · <span id="ver2"></span></footer>
 
 <script>
-const VERSION = 'V3', VDATE = '16.12.2026';
+const VERSION = 'V4', VDATE = '16.12.2026';
 document.getElementById('ver').textContent = 'גרסה ' + VERSION + ' · ' + VDATE;
 document.getElementById('ver2').textContent = 'גרסה ' + VERSION + ' · ' + VDATE;
 
@@ -655,7 +656,7 @@ function showErrors(E){
   document.getElementById('detTbl').innerHTML=''; document.getElementById('resS').hidden=true; return true;
 }
 // ייצוא ומעבר לאפליקציה אחרת – רק כשהקלט תקין
-['bPdf','bDoc','bXlsx','bGuide'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{ const E=inputErrors(); if(!E.length) return; e.stopImmediatePropagation(); alert('יש שגיאות במילוי הטופס. יש לתקן אותן קודם:\n• '+E.slice(0,12).map(errLine).join('\n• ')+(E.length>12?`\nועוד ${E.length-12}`:'')); },true));
+['bPdf','bDoc','bXlsx','bGuide','bOrders'].forEach(id=>document.getElementById(id).addEventListener('click',e=>{ const E=inputErrors(); if(!E.length) return; e.stopImmediatePropagation(); alert('יש שגיאות במילוי הטופס. יש לתקן אותן קודם:\n• '+E.slice(0,12).map(errLine).join('\n• ')+(E.length>12?`\nועוד ${E.length-12}`:'')); },true));
 let PLAN_KEY='', PLAN=null;
 function planProject(){
   const key=JSON.stringify([PROJ.list,PROJ.park,PROJ.tx,PROJ.txMode]); if(PLAN&&key===PLAN_KEY) return PLAN;
@@ -1271,33 +1272,38 @@ const TK_HANDOFF=(function(KEY){ let h=null; try{ const u=new URL(location.href)
 }catch(e){} return h; })('iec-transformers');
 const nm0=x=>String(x||'').trim().replace(/^(בניין|בנין)\s+/,'').trim();
 // מילוי מהנחיות החשמל (2.2). אותו פרויקט: תמהיל הדירות וההגדרות שכבר הוזנו כאן נשארים. NOTES – מה להשלים או לאשר
-const HO_NOTES=[];
+const HO_NOTES=[], HO_NO=TK_HANDOFF&&TK_HANDOFF.fromNo||'2.2', HO_IN=HO_NO==='1.4'?'בטופס ההזמנות':'בהנחיות החשמל';
 function fromGuide(h,merge){
   const old=merge?PROJ.list:[], used=new Set();
   const list=h.buildings.map(b=>{ const o=old.find(x=>!used.has(x)&&nm0(x.building)===nm0(b.name)); if(o) used.add(o);
     const st=o||emptyState(), nm=o?bldName(o,0):(/^\d+$|^[A-Za-zא-ת]\d*$/.test(b.name)?'בניין ':'')+b.name; st.building=nm; st.project=h.project||'';
     const has=o&&o.groups.some(g=>g.types.some(t=>num(t.count)>0&&t.rooms)), cnt=has?o.groups.reduce((s,g)=>s+(num(g.to)-num(g.from)+1)*g.types.reduce((a,t)=>a+num(t.count),0),0):0;
     if(b.floors) st.floors=+b.floors;
-    if(has){ if(b.units&&cnt!==+b.units) HO_NOTES.push(`${nm}: כאן יש ${cnt} דירות ובהנחיות החשמל ${b.units} – התמהיל שכאן נשאר, יש לבדוק.`); if(o.groups.some(g=>num(g.to)>num(st.floors))) HO_NOTES.push(`${nm}: מספר הקומות השתנה ל־${st.floors} – יש לעדכן את מקבצי הקומות.`); }
+    if(b.groups&&b.groups.length){ let est=0,no=0; const og=o?o.groups:[];
+      st.groups=b.groups.map((g,gi)=>({from:num(g.from),to:num(g.to),types:g.types.map((t,ti)=>{ const q=og[gi]&&og[gi].types[ti]||{}, same=num(q.count)===num(t.count)&&q.conn===t.conn;
+        let rooms=t.rooms||(same&&q.rooms)||''; if(!rooms&&t.roomsEst){ rooms=t.roomsEst; est++; } if(!rooms) no++;
+        return {count:num(t.count),rooms,area:t.area||(same&&q.area)||'',conn:t.conn||defaultConn(rooms,t.area),auto:t.auto!==false&&!t.conn}; })}));
+      if(est) HO_NOTES.push(`${nm}: בטופס ההזמנות לא נרשם מספר חדרים – הוערך לפי שטח הדירה, יש לאשר.`); if(no) HO_NOTES.push(`${nm}: חסר מספר חדרים – יש להשלים, ורק אז יתקבל חישוב.`); }
+    else if(has){ if(b.units&&cnt!==+b.units) HO_NOTES.push(`${nm}: כאן יש ${cnt} דירות ו${HO_IN} ${b.units} – התמהיל שכאן נשאר, יש לבדוק.`); if(o.groups.some(g=>num(g.to)>num(st.floors))) HO_NOTES.push(`${nm}: מספר הקומות השתנה ל־${st.floors} – יש לעדכן את מקבצי הקומות.`); }
     else if(b.list&&b.list.length){ st.groups=[]; b.list.forEach((n,i)=>{ const g=st.groups[st.groups.length-1]; if(g&&g.types[0].count===n) g.to=i+1; else st.groups.push({from:i+1,to:i+1,types:[{count:n,rooms:'',area:'',conn:'',auto:true}]}); });
       if(num(st.floors)<b.list.length) st.floors=b.list.length; HO_NOTES.push(`${nm}: בהנחיות אין תמהיל דירות – מולאה כמות הדירות בלבד. יש להשלים מספר חדרים, ורק אז יתקבל חישוב.`); }
     else HO_NOTES.push(`${nm}: חסרים מספר דירות וקומות – יש למלא את מקבצי הקומות.`);
-    st.pubs=[{conn:b.pub,count:1,auto:false}]; st.coms=(b.coms||[]).map(c=>({conn:c.conn,count:c.count,auto:false,...(c.src?{src:c.src}:{})}));
+    if(b.pub||!o) st.pubs=[{conn:b.pub||'',count:1,auto:false}]; st.coms=(b.coms||[]).map(c=>({conn:c.conn,count:c.count,auto:false,...(c.src?{src:c.src}:{})}));
     return st; });
-  old.forEach(x=>{ if(!used.has(x)&&(x.building||x.groups.some(g=>g.types.some(t=>num(t.count)>0)))){ list.push(x); HO_NOTES.push(`${bldName(x,list.length-1)}: קיים כאן ולא בהנחיות החשמל – נשאר. אם הוסר, יש למחוק אותו.`); } });
+  old.forEach(x=>{ if(!used.has(x)&&(x.building||x.groups.some(g=>g.types.some(t=>num(t.count)>0)))){ list.push(x); HO_NOTES.push(`${bldName(x,list.length-1)}: קיים כאן ולא ${HO_IN} – נשאר. אם הוסר, יש למחוק אותו.`); } });
   if(!merge) PROJ={v:2,txMode:{},project:'',list:[],active:0,tx:{...DEF_TX},park:defPark()};
   const at=merge&&PROJ.park.bld>=0?PROJ.list[PROJ.park.bld]:null;
   PROJ.project=h.project||''; PROJ.list=list; PROJ.active=0; PROJ.txMode={}; S=list[0];
   if(at) PROJ.park.bld=Math.max(0,list.indexOf(at));
   if(h.park){ if(!h.park.has){ PROJ.park.bld=-1; } else { const k=h.park.at==='trafo'?-2:h.park.at?PROJ.list.findIndex(x=>nm0(x.building)===nm0(h.park.at)):-9;
-    if(k!==-9) PROJ.park.bld=k===-1?0:k; else { if(PROJ.park.bld===-1) PROJ.park.bld=0; if(!h.park.hv) HO_NOTES.push('בהנחיות עוד לא נקבע מיקום מונה ציבורי מרתף משותף – יש לבחור אותו כאן.'); }
+    if(k!==-9) PROJ.park.bld=k===-1?0:k; else { if(PROJ.park.bld===-1) PROJ.park.bld=0; if(!h.park.hv) HO_NOTES.push('עוד לא נקבע מיקום מונה ציבורי מרתף משותף – יש לבחור אותו כאן.'); }
     if(h.park.hv) HO_NOTES.push('החניון בחיבור מתח גבוה – לא נכנס לשנאי חח״י, ולכן לא מולא.');
     PROJ.park.rows=h.park.hv?[]:[{name:'ציבורי חניון',conn:h.park.base||'',count:1},...(h.park.ev?[{name:'טעינת רכבים',conn:h.park.ev,count:1}]:[])]; } }
   (h.notes||[]).forEach(x=>HO_NOTES.push(x));
 }
 if(TK_HANDOFF&&TK_HANDOFF.state) try{ fromGuide(TK_HANDOFF.state,!!TK_HANDOFF.merge); persist(); const d=document.createElement('div'); d.id='hoNote'; d.className='imphelp';
-  d.innerHTML=`<b>הנתונים מולאו מאפליקציה 2.2 – ${esc(TK_HANDOFF.fromTitle)}.</b>${HO_NOTES.length?`<ul>${HO_NOTES.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<button type="button" class="btn small" style="margin-top:6px">סגירה</button>`;
-  d.querySelector('button').onclick=()=>d.remove(); document.querySelector('.toolbar').after(d); }catch(e){ alert('קליטת הנתונים מאפליקציה 2.2 נכשלה – הטופס שהיה כאן נשאר.'); }
+  d.innerHTML=`<b>הנתונים מולאו מאפליקציה ${HO_NO} – ${esc(TK_HANDOFF.fromTitle)}.</b>${HO_NOTES.length?`<ul>${HO_NOTES.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<button type="button" class="btn small" style="margin-top:6px">סגירה</button>`;
+  d.querySelector('button').onclick=()=>d.remove(); document.querySelector('.toolbar').after(d); }catch(e){ alert('קליטת הנתונים מאפליקציה '+HO_NO+' נכשלה – הטופס שהיה כאן נשאר.'); }
 
 /* ---- מעבר לאפליקציה 2.2 – הנחיות חשמל ---- */
 function guideState(){
@@ -1323,6 +1329,23 @@ document.getElementById('bGuide').addEventListener('click',()=>{
   if(has&&!same&&!confirm(`באפליקציה 2.2 פתוח טופס אחר: ${on||'ללא שם'}.\nהמעבר יחליף אותו. אם הוא לא נשמר שם – כדאי לשמור קודם.\nלהחליף ולעבור?`)) return;
   try{ localStorage.setItem('tiktin_handoff',JSON.stringify({to:'guidelines',ts:Date.now(),merge:same,fromTitle:'קביעת כמות שנאים',fromNo:'1.3',returnUrl:location.href.split('?')[0].split('#')[0],state:guideState()})); }catch(e){ alert('הדפדפן חסם את העברת הנתונים'); return; }
   location.href='../residential-guidelines/?handoff=1'; });
+
+/* ---- מעבר לאפליקציה 1.4 – פתיחת הזמנות ---- */
+function ordersState(){
+  const notes=[], K=PROJ.park, rows=K.bld===-1?[]:K.rows.filter(r=>r.conn&&num(r.count)>0), ev=rows.find(r=>/טעינ/.test(r.name)), base=rows.find(r=>r!==ev);
+  if(rows.length>(ev?1:0)+(base?1:0)||rows.some(r=>num(r.count)>1)) notes.push('בחניון יש ב-1.3 יותר חיבורים – הועברו חיבור החניון וחיבור הטעינה בלבד.');
+  return {project:PROJ.project||'', notes, buildings:PROJ.list.map((b,i)=>{ const nm=bldName(b,i), pb=b.pubs.filter(r=>r.conn&&num(r.count)>0);
+      if(pb.length>1||(pb[0]&&num(pb[0].count)>1)) notes.push(`${nm}: ב-1.3 כמה חיבורים ציבוריים – הועבר רק ${pb[0].conn.toUpperCase()}.`);
+      return {name:nm0(nm)||nm, floors:num(b.floors)||'', pub:pb[0]?pb[0].conn:'', coms:b.coms.filter(r=>r.conn&&num(r.count)>0).map(r=>({conn:r.conn,count:num(r.count),...(r.src?{src:r.src}:{})})),
+        groups:b.groups.filter(g=>g.types.some(t=>num(t.count)>0)).map(g=>({from:g.from,to:g.to,types:g.types.filter(t=>num(t.count)>0).map(t=>({count:t.count,rooms:t.rooms,area:t.area,conn:t.conn,auto:t.auto}))}))}; }),
+    park:K.bld===-1?{has:false}:rows.length?{has:true,base:base?base.conn:'',ev:ev?ev.conn:'',at:K.bld===-2?'trafo':(nm0(bldName(PROJ.list[K.bld],K.bld))||bldName(PROJ.list[K.bld],K.bld))}:null};
+}
+document.getElementById('bOrders').addEventListener('click',()=>{
+  let old=null; try{ old=JSON.parse(localStorage.getItem('tiktin_iec_orders')||'null'); }catch(e){}
+  const nm=(PROJ.project||'').trim(), on=String(old&&old.project&&old.project.name||'').trim(), has=old&&(on||(old.list||[]).some(b=>b.floors||b.pub)), same=!!(has&&nm&&on===nm);
+  if(has&&!same&&!confirm(`באפליקציה 1.4 פתוח טופס אחר: ${on||'ללא שם'}.\nהמעבר יחליף אותו. אם הוא לא נשמר שם – כדאי לשמור קודם.\nלהחליף ולעבור?`)) return;
+  try{ localStorage.setItem('tiktin_handoff',JSON.stringify({to:'iec-orders',ts:Date.now(),merge:same,fromTitle:'קביעת כמות שנאים',fromNo:'1.3',returnUrl:location.href.split('?')[0].split('#')[0],state:ordersState()})); }catch(e){ alert('הדפדפן חסם את העברת הנתונים'); return; }
+  location.href='../iec-orders/?handoff=1'; });
 
 fullRender();
 </script>
