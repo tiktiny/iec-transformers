@@ -232,9 +232,11 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 20px}
     <h2><span class="num">5</span>הגדרות שנאים</h2>
     <details class="help"><summary>הסבר</summary><div>
       חח״י עובדת רק עם שנאי 630 ו־1000 קו״א. התחנה בתוך הבניין – תמיד שנאי יבש. ברירת מחדל: שנאי 630 עד 100%, שנאי 1000 עד 80%. אפשר לשנות באחוזים או בקו״א, עד 100%.<br>
-      בניין לא מתחלק בין שנאים, אלא אם העומס שלו גדול משנאי אחד בהעמסה מלאה. שנאי אחד יכול להזין כמה בניינים ואת החניון.<br>
-      בניין שלא נכנס ב־630 מקבל שנאי 1000 אחד ולא שני שנאי 630. אם הוא עובר את ההעמסה שהוגדרה לשנאי 1000 אבל קטן מ־1000 – התוצאה תציין לאיזה אחוז צריך להעלות.<br>
+      בניין לא מתחלק בין שנאים, אלא אם העומס שלו גדול מההעמסה המותרת לשנאי אחד. שנאי אחד יכול להזין כמה בניינים ואת החניון.<br>
+      בניין שלא נכנס ב־630 מקבל שנאי 1000 אחד ולא שני שנאי 630. ההעמסה שהוגדרה היא גבול מחייב: בניין שעובר אותה לא מקבל אחוז גבוה יותר, אלא שנאי נוסף.<br>
       מבין החלוקות האפשריות נבחרת זו עם הכי מעט שנאים, ואחר כך עם הכי מעט קו״א מותקן. אם העלאת ההעמסה של שנאי 1000 חוסכת שנאי – תופיע המלצה.<br>
+      בניין שגדול משנאי אחד מתחלק באופן מאוזן – שני שנאי 630 כשאפשר, ואם לא – שנאים גדולים יותר.<br>
+      מונה חניון בחדר המונים של בניין: אם הבניין לבדו מספיק לו שנאי אחד ועם החניון לא, או אם יחד הם דורשים יותר משני שנאים – חובה להצמיד את המונה לתחנת השנאים, והתוכנה מעבירה אותו לשם.<br>
       חדר שנאים מכיל 1 עד 3 שנאים – מעבר לכך נפתח חדר נוסף.
     </div></details>
     <div id="txBox" style="margin-top:6px"></div>
@@ -264,7 +266,7 @@ footer{color:var(--muted);font-size:12px;text-align:center;padding:10px 0 20px}
 <footer>טיקטין תכנון חשמל · <span id="ver2"></span></footer>
 
 <script>
-const VERSION = 'V4', VDATE = '16.12.2026';
+const VERSION = 'V5', VDATE = '16.12.2026';
 document.getElementById('ver').textContent = 'גרסה ' + VERSION + ' · ' + VDATE;
 document.getElementById('ver2').textContent = 'גרסה ' + VERSION + ' · ' + VDATE;
 
@@ -334,7 +336,7 @@ function projFrom(o){
   else { const b=fix(o); p={project:b.project||'', list:[b], active:0}; }
   p.tx=Object.assign({...DEF_TX}, o&&o.tx||{});
   p.roomMix=o&&o.roomMix||''; p.txMode=o&&o.txMode||{}; p.v=2;
-  p.park=o&&o.park&&Array.isArray(o.park.rows) ? {bld:o.park.bld??0, rows:o.park.rows} : defPark();
+  p.park=o&&o.park&&Array.isArray(o.park.rows) ? Object.assign({bld:o.park.bld??0, rows:o.park.rows}, o.park.forced?{forced:o.park.forced}:{}) : defPark();
   // טופס מגרסה V1: 100% לשנאי 1000 (ברירת המחדל הישנה) הופך ל-80%
   if(o&&o.v!==2){ if(parseFloat(p.tx.max1000)===100) p.tx.max1000=80; }
   return p;
@@ -593,15 +595,15 @@ function consumers(){
   if(PROJ.park.bld===-2){ const items=parkItems(); if(items.length) out.push({id:'p',b:'p',name:'מרתף חניה',items}); }
   out.forEach(c=>c.P=itemsLoad(c.items).P); return out.filter(c=>c.P>0);
 }
-// lim1000 – ההעמסה המרבית [kVA] לשנאי 1000 שמזין כמה צרכנים; צרכן בודד שלם יכול לעבור אותה עד 100% (מסומן raise)
+// lim1000 – ההעמסה המרבית [kVA] לשנאי 1000; צרכן שעובר אותה מתחלק בין שנאים
 function planWith(cons,allow,lim1000){
-  const c6=userCap(630), full=allow?1000:630, lim=allow?lim1000:c6;
+  const c6=userCap(630), big=allow?1000:630, lim=allow?lim1000:c6, full=lim; /* ההעמסה המותרת היא גבול קשיח – לא מעלים אחוז, מוסיפים או מגדילים שנאי */
   const fixed=[], blocks=[], split=[];
   cons.forEach(c=>{ if(c.P<=full){ blocks.push(c); return; }
-    const parts=splitItems(c.items,lim); split.push({c,n:parts.length});
+    let parts=splitItems(c.items,lim); const np=parts.length; /* חלוקה מאוזנת: אותו מספר שנאים, מינימום קו״א מותקן (2 × 630 לפני 1000 + 630) */ { const kv=q=>q.reduce((t,x)=>t+(itemsLoad(x).P<=c6?630:big),0); let best=kv(parts); for(let cap=Math.ceil(c.P/np/10)*10; cap<lim; cap+=10){ const q=splitItems(c.items,cap); if(q.length<=np&&kv(q)<best){ parts=q; best=kv(q); } } } split.push({c,n:parts.length});
     parts.forEach((items,k)=>{ const x={id:c.id+'.'+k,b:c.b,name:`${c.name} (חלק ${k+1} מתוך ${parts.length})`,items,P:itemsLoad(items).P}; (k<parts.length-1||x.P>full?fixed:blocks).push(x); }); });
   const mk=(bs)=>{ const key=bs.map(x=>x.id).join('+'), items=bs.flatMap(x=>x.items), load=itemsLoad(items,modeOf(key)), P=load.P;
-    const size=P<=c6?630:(allow?(P<=lim||(bs.length===1&&P<=1000)?1000:0):(bs.length===1&&P<=630?630:0));
+    const size=P<=c6+1e-6?630:(allow&&P<=lim+1e-6?1000:0);
     return {key,blocks:bs,items,load,size,over:false}; };
   const n=blocks.length; let groups=[], exact=n<=12;
   const cost=t=>[1,t.size,(t.load.P/t.size)**2], add=(a,b)=>a.map((v,i)=>v+b[i]), less=(a,b)=>{ for(let i=0;i<3;i++){ if(Math.abs(a[i]-b[i])>1e-9) return a[i]<b[i]; } return false; };
@@ -611,7 +613,7 @@ function planWith(cons,allow,lim1000){
     for(let m=1;m<N;m++){ const low=m&-m; for(let q=m;q;q=(q-1)&m){ if(!(q&low)||!G[q]||!best[m^q]) continue; const c=add(best[m^q],cost(G[q])); if(!best[m]||less(c,best[m])){ best[m]=c; from[m]=q; } } }
     for(let m=N-1;m;m^=from[m]) groups.push(G[from[m]]);
   } else { [...blocks].sort((a,b)=>b.P-a.P).forEach(b=>{ for(let i=0;i<groups.length;i++){ const t=mk([...groups[i].blocks,b]); if(t.size){ groups[i]=t; return; } } groups.push(mk([b])); }); }
-  fixed.forEach(b=>{ const t=mk([b]); if(!t.size){ t.size=full; t.over=true; } groups.push(t); });
+  fixed.forEach(b=>{ const t=mk([b]); if(!t.size){ t.size=big; t.over=true; } groups.push(t); });
   const ord=t=>Math.min(...t.blocks.map(x=>x.b==='p'?1e6:x.b))+(t.blocks[0].id.includes('.')?+t.blocks[0].id.split('.')[1]/1000:0);
   groups.sort((a,b)=>ord(a)-ord(b));
   groups.forEach((t,i)=>{ t.no=i+1; t.cap=t.size===1000?(allow?lim1000:1000):c6; t.raise=!t.over&&t.load.P>t.cap+1e-6?pctOf(t.load.P,t.size):0; });
@@ -669,7 +671,8 @@ function planProject(){
   if(pb>=0&&parkItems().length){ const full=allow?1000:630, me=cons.find(c=>c.b===pb);
     PROJ.park.bld=-2; let c2; try{ c2=consumers(); }finally{ PROJ.park.bld=pb; }
     const m=planWith(c2,allow,u), alone=c2.find(c=>c.b===pb), r=x=>x.tx.some(t=>t.raise)?1:0;
-    if(me&&me.P>full&&(!alone||alone.P<=full)) mustMove={b:pb,P:me.P,alone:alone?alone.P:0,full};
+    const nMe=(main.split.find(x=>x.c===me)||{n:1}).n, nAl=alone?(m.split.find(x=>x.c===alone)||{n:1}).n:0;
+    if(me&&nMe>1&&(nMe>Math.max(1,nAl)||nMe>2)) mustMove={b:pb,P:me.P,alone:alone?alone.P:0,full,n:nMe,nAl};
     if(mustMove||m.tx.length<main.tx.length||(m.tx.length===main.tx.length&&(m.split.length<main.split.length||(m.split.length===main.split.length&&(r(m)<r(main)||(r(m)===r(main)&&m.kva<main.kva)))))) move=m; }
   PLAN={cons,allow,...main,up,only630,move,mustMove}; PLAN_KEY=key; return PLAN;
 }
@@ -684,14 +687,15 @@ function explainPlan(){
   out.push(['ההעמסה המותרת: ',`שנאי 630 עד ${p6}% = ${fmt(c6,0)} קו״א`+(A.allow?`, שנאי 1000 עד ${p10}% = ${fmt(c10,0)} קו״א.`:'. שנאי 1000 לא בשימוש.')]);
   A.cons.forEach(c=>{ const sp=A.split.find(x=>x.c===c);
     if(sp&&A.mustMove&&c.b===A.mustMove.b) out.push([`${c.name}: `,`העומס יחד ${fmt(c.P,0)} קו״א גדול משנאי ${A.mustMove.full} אחד. כשמונה החניון בחדר המונים של הבניין אי אפשר להפריד ביניהם, ולכן אין פתרון תקין במיקום הזה. הבניין לבדו – ${fmt(A.mustMove.alone,0)} קו״א.`]);
-    else if(sp) out.push([`${c.name}: `,`העומס ${fmt(c.P,0)} קו״א גדול משנאי ${A.allow?1000:630} אחד גם ב־100%, ולכן אין ברירה אלא לחלק אותו ל־${sp.n} שנאים.`]);
+    else if(sp) out.push([`${c.name}: `,`העומס ${fmt(c.P,0)} קו״א גדול מההעמסה המותרת לשנאי ${A.allow?1000:630} אחד (${fmt(A.allow?c10:c6,0)} קו״א), ולכן הוא מתחלק ל־${sp.n} שנאים.`]);
     else if(c.P>c6) out.push([`${c.name}: `,`העומס ${fmt(c.P,0)} קו״א לא נכנס בשנאי 630`+(A.allow?`. נבחר שנאי 1000 אחד ולא שני שנאי 630, כי בניין לא מתחלק בין שנאים.`:` בהעמסה של ${p6}%, אבל נכנס בו ב־${pctOf(c.P,630)}%.`)]); });
   if(!A.mustMove) T.forEach(t=>out.push([`שנאי ${t.no} – ${t.size}: `,`${feedsTxt(t)}. עומס משותף ${fmt(t.load.P,0)} קו״א, ניצול ${fmt(t.load.P/t.size*100,1)}%.`+(t.blocks.length>1?' הצרכנים מחושבים יחד, עם מקדם התלכדות לפי סך הדירות.':'')]));
   if(!A.mustMove) T.filter(t=>t.raise).forEach(t=>out.push(['נדרשת העלאת העמסה: ',`יש לאשר העמסה של ${t.raise}% לשנאי ${t.no} (${t.size}) במקום ${t.size===1000?p10:p6}%. אחרת היה צריך לפצל את ${feedsTxt(t)} בין שני שנאים.`]));
-  if(PROJ.park.bld===-2&&parkItems().length) out.push(['מונה החניון: ','נמצא צמוד לתחנת השנאים, ולכן החניון יכול להתחבר לכל שנאי.']);
+  if(forcedTxt()) out.push(['מונה החניון – חובה צמוד לתחנה: ',forcedTxt()]);
+  else if(PROJ.park.bld===-2&&parkItems().length) out.push(['מונה החניון: ','נמצא צמוד לתחנת השנאים, ולכן החניון יכול להתחבר לכל שנאי.']);
   if(A.move) out.push(['הצעה – מונה החניון צמוד לתחנה: ',moveTxt(A)]);
   if(A.up&&!A.mustMove) out.push(['המלצה: ',`אם מעלים את ההעמסה של שנאי 1000 ל־${A.up.pct}% במקום ${p10}%, מספיקים ${shn(A.up.tx.length)} (${sizesTxt(A.up.tx)}) במקום ${shn(n)}.`]);
-  else if(n>1&&!A.mustMove) out.push([`למה לא ${shn(n-1)}: `,A.allow?'גם בהעמסה של 100% לא נמצאה חלוקה של בניינים שלמים לפחות שנאים.':'לא נמצאה חלוקה של בניינים שלמים לפחות שנאים.']);
+  else if(n>1&&!A.mustMove) out.push([`למה לא ${shn(n-1)}: `,A.allow?'בהעמסה המותרת לא נמצאה חלוקה לפחות שנאים.':'לא נמצאה חלוקה של בניינים שלמים לפחות שנאים.']);
   const alts=[], row=(nm,tx,why)=>alts.push([nm,sizesTxt(tx),tx.map(t=>`${feedsTxt(t)} – ${fmt(t.load.P/t.size*100,0)}%`).join(' · '),why]);
   if(A.mustMove) row('מונה החניון במיקום הנוכחי',T,`לא תקינה – מפצלת את ${A.cons.find(c=>c.b===A.mustMove.b).name}`); else row('נבחרה',T,T.some(t=>t.raise)?`דורשת העמסה של ${Math.max(...T.map(t=>t.raise))}%`:'בתוך ההעמסה המותרת');
   if(A.move) row('מונה החניון צמוד לתחנה',A.move.tx,(A.mustMove?'מוצעת':'אפשרות עדיפה')+(A.move.tx.some(t=>t.raise)?` – דורשת העמסה של ${Math.max(...A.move.tx.map(t=>t.raise))}%`:' – בתוך ההעמסה המותרת'));
@@ -752,7 +756,7 @@ function txTable(rows){
     </tbody></table></div>`;
 }
 function wireModes(el){ el.querySelectorAll('[data-txm]').forEach(x=>x.addEventListener('change',()=>{ PROJ.txMode=PROJ.txMode||{}; PROJ.txMode[x.dataset.txm]=x.value; recalc(); })); enhance(el); }
-function moveHtml(){ const A=planProject(); if(!A.move) return ''; return `<div class="status" style="background:#fff8e6;border:1px solid #f0d48a;color:#1f2328;font-weight:400"><b>הצעה:</b> ${esc(moveTxt(A))} <button type="button" class="btn small primary" data-move="1" style="margin-top:6px" title="שינוי מיקום מונה החניון – צמוד לתחנת השנאים">מיקום מונה החניון צמוד לתחנה</button></div>`; }
+function moveHtml(){ const A=planProject(); if(forcedTxt()) return `<div class="status" style="background:#fff8e6;border:1px solid #f0d48a;color:#1f2328;font-weight:400"><b>מונה החניון הוצמד לתחנת השנאים:</b> ${esc(forcedTxt())}</div>`; if(!A.move) return ''; return `<div class="status" style="background:#fff8e6;border:1px solid #f0d48a;color:#1f2328;font-weight:400"><b>הצעה:</b> ${esc(moveTxt(A))} <button type="button" class="btn small primary" data-move="1" style="margin-top:6px" title="שינוי מיקום מונה החניון – צמוד לתחנת השנאים">מיקום מונה החניון צמוד לתחנה</button></div>`; }
 document.addEventListener('click',e=>{ if(e.target.closest&&e.target.closest('[data-move]')){ PROJ.park.bld=-2; PROJ.txMode={}; renderPark(); recalc(); } });
 function statusHtml(rows){
   if(!rows.length) return `<div class="status">אין נתונים לחישוב</div>`;
@@ -794,8 +798,18 @@ function renderResults(R){
   wireModes(rp); renderSchema();
   document.getElementById('detTbl').innerHTML = PS.bad?'':`<thead><tr>${DET_HEAD.map(h=>`<th>${h}</th>`).join('')}</tr></thead><tbody>${detailRows({tx:PS.T}).map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</tbody>`;
 }
+function forcePark(){
+  const K=PROJ.park, M=planProject().mustMove;
+  if(M){ K.bld=-2; K.forced={b:M.b,P:M.P,alone:M.alone,n:M.n,nAl:M.nAl}; PROJ.txMode={}; renderPark(); return; }
+  if(!K.forced) return;
+  if(K.bld!==-2||K.forced.b>=PROJ.list.length||!parkItems().length){ delete K.forced; return; }
+  K.bld=K.forced.b; let still; try{ still=planProject().mustMove; }finally{ K.bld=-2; }
+  if(still) K.forced={b:still.b,P:still.P,alone:still.alone,n:still.n,nAl:still.nAl}; else delete K.forced;
+}
+const forcedTxt=()=>{ const f=PROJ.park.forced; if(!f||PROJ.park.bld!==-2) return ''; const nm=bldName(PROJ.list[f.b],f.b);
+  return `${nm} יחד עם החניון – ${fmt(f.P,0)} קו״א, כלומר ${f.n} שנאים. `+(f.nAl<=1?`ל${nm} לבדו (${fmt(f.alone,0)} קו״א) מספיק שנאי אחד, ובניין כזה מוזן משנאי אחד בלבד.`:`זה יותר משני שנאים.`)+' לכן חובה להוציא את מונה החניון מחדר המונים של הבניין ולהצמיד אותו לתחנת השנאים. המיקום עודכן בהתאם.'; };
 function recalc(){
-  persist();
+  forcePark(); persist();
   const R=compute(); LAST=R;
   R.gErr.forEach((g,gi)=>{ const el=document.getElementById('gst'+gi); if(el) el.innerHTML = g.empty? '' : g.err? `<span class="bad">${g.err}</span>` : `<span class="ok">תקין</span> · ${g.n} דירות בקומה · ${fmt(g.p)} kVA`; });
   S.groups.forEach((g,gi)=>g.types.forEach((t,ti)=>{ const el=document.getElementById(`sub${gi}_${ti}`); if(el){ const d=demand(t.rooms,t.conn); el.innerHTML = `<span title="שיא ביקוש לדירה לפי חח״י${d.subst?' – צירוף לא קיים בטבלה, נלקח מהשורה הקרובה':''}">(${fmt(d.p)} kVA${d.subst?' ✱':''})</span>`; } }));
@@ -888,8 +902,9 @@ const METHOD=[
   ['לא ביתי: ','Σ (כמות × מקדם ניצול × זרם החיבור) × מקדם התלכדות לא ביתי.'],
   ['שנאי ללא דירות: ','ברירת מחדל צרכנות ביתית – 50% מהספק החיבורים הציבוריים (כלל הציבורי של המחשבון); ניתן לבחור צרכנות לא ביתית.'],
   ['מעורב: ','שיא חורף = ביתי + 0.5 × לא ביתי; שיא קיץ = 0.7 × ביתי + לא ביתי; נבחר הגבוה.'],
-  ['בחירת שנאים: ','חח״י עובדת עם 630 ו־1000 קו״א. בניין לא מתחלק בין שנאים אלא אם הוא גדול משנאי אחד בהעמסה מלאה, ושנאי יכול להזין כמה צרכנים. נבחרת החלוקה עם הכי מעט שנאים, ואחר כך עם הכי מעט קו״א מותקן.'],
-  ['בניין שחייב להתחלק: ','דירות מלמטה למעלה בקומות שלמות, אחר כך ציבורי בניין ומסחר.'],
+  ['בחירת שנאים: ','חח״י עובדת עם 630 ו־1000 קו״א. בניין לא מתחלק בין שנאים אלא אם הוא גדול מההעמסה המותרת לשנאי אחד, ושנאי יכול להזין כמה צרכנים. נבחרת החלוקה עם הכי מעט שנאים, ואחר כך עם הכי מעט קו״א מותקן.'],
+  ['בניין שחייב להתחלק: ','דירות מלמטה למעלה בקומות שלמות, אחר כך ציבורי בניין ומסחר. החלוקה מאוזנת – שני שנאי 630 כשאפשר.'],
+  ['מונה חניון בחדר המונים של בניין: ','אם הבניין לבדו מספיק לו שנאי אחד ועם החניון לא, או אם יחד נדרשים יותר משני שנאים – חובה להצמיד את המונה לתחנת השנאים.'],
   ['מקור: ','מחשבון העומסים של חח״י, נוהל הרשת הארצית 733-006-004-010.']
 ];
 
